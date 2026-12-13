@@ -1,0 +1,323 @@
+Authentication-Results: mx.cloudflare.net; dkim=pass header.d=dbs.com header.s=fixtureselector header.b=AAAAAAAA; dkim=pass header.d=amazonses.com header.s=fixtureselector header.b=BBBBBBBB; spf=pass smtp.mailfrom=amazonses.com; dmarc=pass header.from=dbs.com; arc=pass
+Date: Sat, 05 Dec 2026 13:05:22 +0000
+From: "ibanking.alert@dbs.com" <ibanking.alert@dbs.com>
+To: CARDHOLDER@EXAMPLE.COM
+Message-ID: <0100000000000002-fixture-dbs-online-local-000000@email.amazonses.com>
+Subject: Card Transaction Alert
+MIME-Version: 1.0
+Content-Type: multipart/mixed; 
+	boundary="----=_Part_000001_0000000001.1790000000000"
+
+------=_Part_000001_0000000001.1790000000000
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+
+<!DOCTYPE html>
+<!-- saved from url=3D(0164)file:///C:/Users/TEMPLATE/AppData/Local/Temp/%7=
+B00000000-0000-0000-0000-000000000000%7D/%7B00000000-0000-0000-0000-0000000=
+00000%7D/email-card-transaction-alert.html -->
+<html lang=3D"en" xmlns=3D"http://www.w3.org/1999/xhtml" xmlns:v=3D"urn:sch=
+emas-microsoft-com:vml" xmlns:o=3D"urn:schemas-microsoft-com:office:office"=
+><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3DUT=
+F-8">
+
+<!-- utf-8 works for most cases -->
+<meta name=3D"viewport" content=3D"width=3Ddevice-width">
+<!-- Forcing initial-scale shouldn't be necessary -->
+<meta http-equiv=3D"X-UA-Compatible" content=3D"IE=3Dedge">
+<!-- Use the latest (edge) version of IE rendering engine -->
+<meta name=3D"x-apple-disable-message-reformatting">
+<!-- Disable auto-scale in iOS 10 Mail entirely -->
+<meta name=3D"format-detection" content=3D"telephone=3Dno,address=3Dno,emai=
+l=3Dno,date=3Dno,url=3Dno">
+<!-- Tell iOS not to automatically link certain text strings. -->
+<meta name=3D"color-scheme" content=3D"light">
+<meta name=3D"supported-color-schemes" content=3D"light">
+<meta name=3D"format-detection" content=3D"telephone=3Dno">
+<meta name=3D"format-detection" content=3D"date=3Dno">
+<meta name=3D"format-detection" content=3D"address=3Dno">
+<meta name=3D"format-detection" content=3D"email=3Dno">
+<title>Card Transaction Alert</title>
+<!-- The title tag shows in email notifications, like Android 4.4. --><!-- =
+Web Font / @font-face : BEGIN --><!-- NOTE: If web fonts are not required, =
+lines 10 - 27 can be safely removed. --><!-- Desktop Outlook chokes on web =
+font references and defaults to Times New Roman, so we force a safe fallbac=
+k font. --><!--> <style> * { font-family: sans-serif !important; } </style>=
+ <!--><!-- All other clients get the webfont reference; some will render th=
+e font and others will silently fail to the fallbacks. More on that here: h=
+ttp://stylecampaign.com/blog/2015/02/webfont-support-in-email/ --><!--><!--=
+><!-- insert web font reference, eg: <link href=3D'https://fonts.googleapis=
+.com/css?family=3DRoboto:400,700' rel=3D'stylesheet' type=3D'text/css'> -->=
+<!--<!--><!-- Web Font / @font-face : END --><!-- CSS Reset : BEGIN -->
+<style>
+/* What it does: Tells the email client that only light styles are provided=
+ but the client can transform them to dark. A duplicate of meta color-schem=
+e meta tag above. */   a[href^=3D"x-apple-data-detectors:"] {
+    color: inherit;
+    text-decoration: inherit;
+}
+:root {
+    color-scheme: light;
+    supported-color-schemes: light;
+} /* What it does: Remove spaces around the email design added by some emai=
+l clients. */ /* Beware: It can remove the padding / margin and add a backg=
+round color to the compose a reply window. */
+html, body {
+    margin: 0 auto !important;
+    padding: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+} /* What it does: Stops email clients resizing small text. */
+* {
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+} /* What it does: Centers email on Android 4.4 */
+div[style*=3D"margin: 16px 0"] {
+    margin: 0 !important;
+} /* What it does: forces Samsung Android mail clients to use the entire vi=
+ewport */
+#MessageViewBody, #MessageWebViewDiv {
+    width: 100% !important;
+} /* What it does: Stops Outlook from adding extra spacing to tables. */
+table, td {
+    mso-table-lspace: 0pt !important;
+    mso-table-rspace: 0pt !important;
+} /* What it does: Replaces default bold style. */
+th {
+    font-weight: normal;
+} /* What it does: Fixes webkit padding issue. */
+table {
+    border-spacing: 0 !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    margin: 0 auto !important;
+} /* What it does: Prevents Windows 10 Mail from underlining links despite =
+inline CSS. Styles for underlined links should be inline. */
+a {
+    text-decoration: none;
+} /* What it does: Uses a better rendering method when resizing images in I=
+E. */
+img {
+    -ms-interpolation-mode: bicubic;
+    image-rendering: crisp-edges;
+} /* What it does: Prevents Gmail from changing the text color in conversat=
+ion threads. */
+.im {
+    color: inherit !important;
+} /* What it does: Prevents Gmail from displaying a download button on larg=
+e, non-linked images. */
+.a6S {
+    display: none !important;
+    opacity: 0.01 !important;
+} /* If the above doesn't work, add a .g-img class to any image in question=
+. */
+img.g-img + div {
+    display: none !important;
+}  /* What it does: Removes right gutter in Gmail iOS app: https://github.c=
+om/TedGoas/Cerberus/issues/89  */ /* Create one of these media queries for =
+each additional viewport size you'd like to fix */  /* iPhone 4, 4S, 5, 5S,=
+ 5C, and 5SE */
+
+@media only screen and (min-device-width: 320px) and (max-device-width: 374=
+px) {
+u ~ div .email-container {
+    min-width: 320px !important;
+}
+} /* iPhone 6, 6S, 7, 8, and X */
+
+@media only screen and (min-device-width: 375px) and (max-device-width: 413=
+px) {
+u ~ div .email-container {
+    min-width: 375px !important;
+}
+} /* iPhone 6+, 7+, and 8+ */
+
+@media only screen and (min-device-width: 414px) {
+u ~ div .email-container {
+    min-width: 414px !important;
+}
+}
+</style>
+<!-- CSS Reset : END --><!-- Progressive Enhancements : BEGIN -->
+<style>=20
+body .deviceWidth { width: 100%; } body .redbutton { width: 80%; height: 40=
+px !important; font-size: 20px !important; font-weight: normal !important; =
+} body .redbuttonWrapper { width: 100%; padding: 10px 0px !important; } /* =
+What it does: Hover styles for buttons */ .button-td, .button-a, .button-bl=
+ack { transition: all 100ms ease-in; } .button-td-primary:hover, .button-a-=
+primary:hover, .button-a-black:hover { background: #b70000 !important; bord=
+er-color: #b70000 !important; } .button-a-black:hover { background: #191919=
+ !important; border-color: #191919 !important; } .mobile-step-2 { display: =
+none; } /* Media Queries */ @media screen and (max-width: 600px) { .email-c=
+ontainer { width: 100% !important; margin: auto !important; } /* What it do=
+es: Forces table cells into full-width rows. */ .stack-column, .stack-colum=
+n-center { display: block !important; width: 100% !important; max-width: 10=
+0% !important; direction: ltr !important; } /* And center justify these one=
+s. */ .stack-column-center { text-align: center !important; } /* What it do=
+es: Generic utility class for centering. Useful for images, buttons, and ne=
+sted tables. */ .center-on-narrow { text-align: center !important; display:=
+ block !important; margin-left: auto !important; margin-right: auto !import=
+ant; float: none !important; } table.center-on-narrow { display: inline-blo=
+ck !important; } /* What it does: Adjust typography on small screens to imp=
+rove readability */ .email-container p { font-size: 15px !important; line-h=
+eight: 20px !important; } .email-container p.small { font-size: 12px !impor=
+tant; line-height: 18px !important } .mob a { font-size: 12px !important; }=
+ .col-mob { padding-left: 25px !important; padding-right: 25px !important; =
+} h1, h2, p.mob-span, .mob-span { font-size: 23px !important; line-height: =
+28px !important } .even-col-mob { padding-left: 15px !important; padding-ri=
+ght: 15px !important; } .img-mob { max-width: 100% !important } .img-right-=
+mob { height: auto !important } .mob-pad-no { padding: 0 !important; } .mob=
+-side-pad { padding-left: 5px !important; padding-right: 5px !important; } =
+.mob-hide { display: none !important } .mob-pad-bottom { padding-bottom: 10=
+px !important } .table-style { font-size: 13px !important; line-height: 18p=
+x !important } .col-mob-grid { padding-left: 15px !important; padding-right=
+: 15px !important; } .height-auto { height: auto !important; } p.social-med=
+ia-text { font-size: 9px !important } .desktop-step-2 { display: none; } .m=
+obile-step-2 { display: inline-block; } }=20
+</style>
+<!-- Progressive Enhancements : END -->
+</head>
+<!-- The email background color (#ffffff) is defined in three places: 1. bo=
+dy tag: for most email clients 2. center tag: for Gmail and Inbox mobile ap=
+ps and web versions of Gmail, GSuite, Inbox, Yahoo, AOL, Libero, Comcast, f=
+reenet, Mail.ru, Orange.fr 3. mso conditional: For Windows 10 Mail -->
+<body id=3D"body" width=3D"100%" style=3D"margin: 0; padding: 0 !important;=
+ mso-line-height-rule: exactly; background-color: #ffffff;">
+<center role=3D"article" aria-roledescription=3D"email" lang=3D"en" style=
+=3D"width: 100%; background-color: #ffffff;">
+  <!-- > <table role=3D"presentation" border=3D"0" cellpadding=3D"0" cellsp=
+acing=3D"0" width=3D"100%" style=3D"background-color: #ffffff;"> <tr> <td> =
+<!--> <!-- Visually Hidden Preheader Text : BEGIN  END --> <!-- Create whit=
+e space after the desired preview text so email clients don=E2=80=99t pull =
+other distracting text into the inbox preview. Extend as necessary. --> <!-=
+- Preview Text Spacing Hack : BEGIN --> <!-- Preview Text Spacing Hack : EN=
+D --> <!-- Email Body : BEGIN -->
+  <table align=3D"center" role=3D"presentation" cellspacing=3D"0" cellpaddi=
+ng=3D"0" width=3D"600" style=3D"margin: auto; border: 1px solid #ececec;" c=
+lass=3D"email-container">
+    <tbody>
+      <tr>
+        <td width=3D"100%" style=3D"padding: 15px 0px 15px; background-colo=
+r: #ffffff; text-align: center; font-family: Arial, sans-serif; font-size: =
+11px; line-height: 13px;">Card Transaction Alert </td>
+      </tr>
+      <!-- Email Header : BEGIN -->
+      <tr>
+        <td style=3D"padding: 10px 0;"><table role=3D"presentation" cellspa=
+cing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+            <tbody>
+              <tr><!-- Column : BEGIN -->
+                <td valign=3D"top" width=3D"50%"><table role=3D"presentatio=
+n" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+                    <tbody>
+                      <tr>
+                        <td style=3D"padding: 10px 0px; text-align: left;">=
+<img src=3D"https://www.dbs.com.sg/personal/edm/template2021/dbs/v4/images/=
+brand-left.png" width=3D"195" height=3D"74" alt=3D"DBS | Live more, Bank le=
+ss" border=3D"0" style=3D"height: auto; background: transparent; width: 100=
+%; max-width: 195px;"></td>
+                      </tr>
+                    </tbody>
+                  </table></td>
+                <!-- Column : END --> <!-- Column : BEGIN -->
+                <td valign=3D"middle" width=3D"50%"><table role=3D"presenta=
+tion" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+                    <tbody>
+                      <tr>
+                        <td class=3D"mob" style=3D"color: #000000; font-fam=
+ily: Arial, sans-serif; font-size: 15px; line-height: 15px; padding: 10px 2=
+0px; text-align: right;">&nbsp;</td>
+                      </tr>
+                    </tbody>
+                  </table></td>
+                <!-- Column : END --></tr>
+            </tbody>
+          </table></td>
+      </tr>
+      <!-- Email Header : END --> <!-- Title : BEGIN -->
+      <tr>
+        <td style=3D"background-color: #ffffff;"><table role=3D"presentatio=
+n" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+            <tbody>
+              <tr>
+                <td class=3D"col-mob" style=3D"padding: 5px 30px 15px; font=
+-family: Arial, sans-serif; text-align: left;"><h1 style=3D"margin: 0 0 5px=
+; font-size: 25px; line-height: 29px; color: #cc0000; font-weight: bold;">C=
+ard Transaction Alert </h1>
+                  </td>
+              </tr>
+            </tbody>
+          </table></td>
+      </tr>
+      <!-- Title : END --> <!-- Hero Image, Flush : BEGIN -->
+     =20
+      <!-- Hero Image, Flush : END --> <!-- EDM CONTENT : BEGIN --> <!-- 1 =
+Column Text : BEGIN -->
+      <tr>
+        <td style=3D"background-color: #ffffff;"><table role=3D"presentatio=
+n" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+            <tbody>
+              <tr>
+                <td class=3D"col-mob" style=3D"padding: 30px 30px 15px; fon=
+t-size: 15px; line-height: 20px; font-family: Arial, sans-serif; color: #00=
+0000; text-align: left;"><p style=3D"margin: 0 0 15px;">Transaction Ref: SP=
+1400000000000000000002 </p>
+ <p style=3D"margin: 0 0 15px;">
+     Dear Sir / Madam,  </p>
+ <p style=3D"margin: 0 0 15px;">
+We refer to your card transaction request dated 05/12/26. We are pleased to=
+ confirm that the transaction was completed.  </p>
+ <p style=3D"margin: 0 0 15px;">
+Date &amp; Time: 05 DEC 21:05 (SGT)  <br>
+Amount: SGD42.90  <br>
+From: DBS/POSB card ending 1111 <br>
+     To: WWW.PLAZAMART.SG       SINGAPORE     SGP  </p>
+ <p style=3D"margin: 0 0 30px;">
+If unauthorised, please login to DBS digibank mobile to report fraud disput=
+e immediately. Alternatively, call our DBS hotline.
+                    </p>	=20
+ <p style=3D"margin: 0 0 30px;">
+Thank you for banking with us. =20
+                    </p>
+                    <p style=3D"margin: 0 0 15px;">
+Yours faithfully, <br>=20
+DBS Bank Ltd</p></td>
+              </tr>
+            </tbody>
+          </table></td>
+      </tr>
+     =20
+     =20
+     =20
+     =20
+     =20
+     =20
+      <tr>
+        <td class=3D"col-mob" style=3D"padding: 0 30px 0;"><img src=3D"./Ca=
+rd Transaction Alert - Debit_files/line.jpg" width=3D"540" height=3D"1" alt=
+=3D"" border=3D"0" style=3D"width: 100%; max-width: 540px; height: 1px; bac=
+kground: transparent; display: block;"></td>
+      </tr>
+      <tr>
+        <td style=3D"background-color: #ffffff;"><table role=3D"presentatio=
+n" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" width=3D"100%">
+            <tbody>
+              <tr>
+                <td class=3D"col-mob" style=3D"padding: 20px 30px 35px; fon=
+t-family: Arial, sans-serif; font-size: 13px; line-height: 20px; color: #59=
+646d; text-align: center;"><p style=3D"margin: 0;" class=3D"small">Please d=
+o not reply to this email as it is auto generated </p></td>
+              </tr>
+            </tbody>
+          </table></td>
+      </tr>
+      <!-- 1 Column Text : END --> <!-- 1 Column LIST : BEGIN --> <!-- Divi=
+der : END --> <!-- Disclaimer : BEGIN --> <!-- Disclaimer : END --> <!-- > =
+</td> </tr> </table> <!-->
+    </tbody>
+  </table>
+</center>
+
+</body></html>
+------=_Part_000001_0000000001.1790000000000--

@@ -9,6 +9,7 @@ import { rematchAppleReceipts } from "./receipts";
 import { sendMonthlySummary } from "./networth-summary";
 import { flushOutbox, sendNudge } from "./nudge-gate";
 import { runMissingCharges, runRenewalReminders, runSubscriptionDetection, runTrialReminders, runUsageCheck } from "./subscriptions";
+import { checkCardMinimumAlerts, checkLlmFallbackShare, flagWalletOnlyTxns } from "./cards";
 import { tripCovering } from "./trips";
 import { nowIso, ulid } from "./util";
 import { runWantsReady } from "./wants";
@@ -26,8 +27,11 @@ export async function promoteStalePending(env: Env, deps: Deps): Promise<number>
 /** Spec §7: "Haven't heard from DBS emails in 3 days" (once per silence episode; helps catch broken forwarding). */
 export async function emailHealthAlerts(env: Env, deps: Deps): Promise<string[]> {
   const sent: string[] = [];
-  for (const bank of ["dbs", "citi"] as const) {
-    const last = await env.DB.prepare("SELECT MAX(received_at) AS t FROM raw_ingest WHERE source = ?").bind(`email:${bank}`).first<{ t: string | null }>();
+  for (const bank of ["dbs", "citi", "uob"] as const) {
+    // bank alerts are recorded in raw_events (hash + parsed fields only); older installs may still have raw_ingest rows
+    const last = await env.DB.prepare(
+      "SELECT MAX(t) AS t FROM (SELECT MAX(received_at) AS t FROM raw_events WHERE source = 'email' AND bank = ?1 UNION ALL SELECT MAX(received_at) FROM raw_ingest WHERE source = 'email:' || ?1)",
+    ).bind(bank).first<{ t: string | null }>();
     if (!last?.t) continue; // never received: setup isn't finished, don't nag
     const days = (deps.now().getTime() - Date.parse(last.t)) / 86400_000;
     if (days < EMAIL_SILENCE_DAYS) continue;
@@ -89,10 +93,14 @@ export async function runScheduled(env: Env, deps: Deps, cron: string): Promise<
     await runUsageCheck(env, deps).catch(log("usage check"));
     // Apple receipts that arrived before their card charge: try the match again (last 10 days).
     await rematchAppleReceipts(env, deps).catch(log("apple receipt rematch"));
+    // Card Maximiser: minimum-spend-at-risk (<= 5 days left) and the >20% LLM-fallback template check.
+    await checkCardMinimumAlerts(env, deps).catch(log("card minimum alerts"));
+    await checkLlmFallbackShare(env, deps).catch(log("card llm share"));
   } else if (cron === CRON_NETWORTH) {
     await runNetworthJob(env, deps);
   } else {
     await promoteStalePending(env, deps);
+    await flagWalletOnlyTxns(env, deps).catch((e) => console.error("card wallet-only check failed", (e as Error).message));
     await emailHealthAlerts(env, deps);
     await refreshFx(env, deps);
     await flushOutbox(env, deps);

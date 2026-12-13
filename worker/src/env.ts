@@ -13,8 +13,12 @@ export interface Env {
   VAPID_SUBJECT?: string;
   /** Verified Email Routing destination (your Gmail): non-alert mail (e.g. Gmail's forwarding verification) is forwarded here. */
   FORWARD_TO?: string;
-  /** Extra sender domains, e.g. "mail.dbs.com:dbs,example.com:citi". */
+  /** Extra sender domains, e.g. "mail.dbs.com:dbs,example.com:citi" (every address at that domain counts). */
   ALERT_SENDER_DOMAINS?: string;
+  /** Extra exact bank alert senders, e.g. "cardalerts@dbs.com:dbs". Added to the built-in allowlist (email-auth.ts). */
+  ALERT_SENDERS?: string;
+  /** Development only: "1" logs parsed alert text to the console. Never set in production (spec: no raw email storage). */
+  DEV_LOG_RAW_EMAIL?: string;
   /** Net worth prices (v2 N). Worker secrets (`wrangler secret put ...`); a missing key just skips that source. */
   /** Finnhub /quote: primary source for US stock / ETF prices. */
   FINNHUB_API_KEY?: string;

@@ -1,0 +1,599 @@
+Authentication-Results: mx.cloudflare.net; dkim=pass header.d=citibank.com.sg header.s=maila header.b=CCCCCCCC; spf=pass smtp.mailfrom=citibank.com.sg; dmarc=pass header.from=citibank.com.sg; arc=pass
+Date: Wed, 04 Nov 2026 12:49:01 +0800
+Message-ID: <000000002.1792000000002.JavaMail.fixture@example.invalid>
+From: Citibank Singapore <alerts@citibank.com.sg>
+To: CARDHOLDER@EXAMPLE.COM
+Subject: Citi Alerts - Credit Card/Ready Credit Transaction
+Mime-Version: 1.0
+Content-Type: multipart/alternative; 
+	boundary="----=_Part_000002_0000000002.1790000000000"
+
+------=_Part_000002_0000000002.1790000000000
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: binary
+
+Dear Customer,
+We would like to inform you that there is a charge made on your Citi Rewards Card:
+
+
+Account Number           : XXXX-XXXX-XXXX-3333
+Transaction date         : 04/11/26
+Transaction time         : 12:48:30
+Transaction amount       : SGD86.50
+Transaction  details     : AMAZE* HAWKER HUB      SINGAPORE     SGP
+
+
+Thank you for using Citi Alerts.
+
+Citibank Online
+Citibank Singapore Ltd
+Co.Reg. No. 200309485K
+
+Please do not reply to this email. To view or amend your Citi Alerts Profile, simply login to Citibank Online with your username and password. Alternatively, you may call our 24-Hour CitiPhone hotline available on our Citibank website for assistance or any other enquiries.
+------=_Part_000002_0000000002.1790000000000
+Content-Type: text/html; charset=ISO-8859-1
+Content-Transfer-Encoding: binary
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta content="telephone=no" name="format-detection">
+<meta content="width=device-width" name="viewport">
+<title>Citibank</title>
+<style type="text/css">
+p {
+    margin: 0;
+    padding: 0;
+}
+body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+.ReadMsgBody {
+    width: 100%;
+}
+.ExternalClass {
+    width: 100%;
+}
+body {
+    -webkit-text-size-adjust: none;
+    -ms-text-size-adjust: none;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: none;
+    width: 100%;
+    height: 100%;
+}
+img {
+    line-height: 100%;
+    outline: none;
+    text-decoration: none;
+}
+a img {
+    border: none;
+}
+table {
+    border-collapse: collapse;
+    mso-table-lspace: 0pt;
+    mso-table-rspace: 0pt;
+}
+.yshortcuts, .yshortcuts a, .yshortcuts a:link, .yshortcuts a:visited, .yshortcuts a:hover, .yshortcuts a span {
+    color: black;
+    text-decoration: none;
+    border-bottom: none;
+    background: none;
+}
+a {
+    color: #000000;
+    text-decoration: none;
+}
+.clear {
+    clear: both;
+}
+.container {
+    width: 600px;
+    max-width: 600px;
+}
+.spacing-content {
+    width: 20px;
+}
+table td {
+    border-collapse: collapse;
+}
+img {
+    -ms-interpolation-mode: bicubic;
+}
+img {
+    border: 0;
+    height: auto;
+    line-height: 100%;
+    outline: none;
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 640px) {
+.container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+}
+
+/* iPhone 5 */
+@media only screen and (max-width: 550px) {
+.container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.offer-icon {
+    text-align: center !important;
+}
+.offer-icon img {
+    display: inline-block !important;
+}
+.txt-center {
+    text-align: center !important;
+}
+.column-stack {
+    display: block;
+    width: 100% !important;
+}
+.column-stack1 {
+    display: block;
+    width: 100% !important;
+}
+.mob-hide {
+    display: none;
+    width: 100% !important;
+}
+.full-width {
+    width: 100% !important;
+}
+}
+
+@media only screen and (max-width: 480px) {
+td[id="mob-image-footer"] img {
+    display: none;
+    height: 0;
+}
+td[id="mob-image-footer"] {
+    background: #ffffff url(images/footer-citi-mob.jpg) no-repeat 0 0;
+    overflow: hidden;
+    background-position-x: right;
+    width: 100%;
+    background-size: 480px;
+    height: 90px;
+}
+}
+
+@media only screen and (max-width: 320px) {
+.column-stack {
+    display: block;
+    width: 100% !important;
+}
+.column-stack1 {
+    display: block;
+    width: 100% !important;
+}
+td[id="mob-image-subheader"] img {
+    display: none;
+    height: 0;
+}
+td[id="mob-image-subheader"] {
+    background: #ffffff url(images/save-the-date-bar-mob.png) no-repeat 0 0;
+    overflow: hidden;
+    background-position-x: center;
+    width: 100%;
+    background-size: 250px;
+    height: 30px;
+}
+}
+</style>
+</head>
+<body style="background-color:#ffffff; margin:0; padding:0;" data-new-gr-c-s-check-loaded="14.1205.0" data-gr-ext-installed="">
+<center>
+  <table width="602" cellspacing="0" cellpadding="0" align="center" class="container">
+    <tbody>
+      <tr>
+        <td style="display:none !important; visibility:hidden; mso-hide:all; font-size:1px; color:#ffffff; line-height:1px; max-height:0px;  max-width:0px; opacity:0; overflow:hidden;"></td>
+      </tr>
+      <tr>
+        <td><table width="602" cellspacing="0" cellpadding="0" align="center" class="container" style="max-width:602px; border: 1px solid #cccccc;">
+            <tbody>
+              <tr>
+                <td><table width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff">
+                    <tbody>
+                      <tr>
+                        <td><table bgcolor="#ffffff" border="0" cellpadding="0" cellspacing="0" style="background-color:#ffffff;width:100%;" width="100%">
+                            <tbody>
+                              <tr>
+                                <td align="center" bgcolor="#ffffff"><table align="center" border="0" cellpadding="0" cellspacing="0" class="container" width="100%">
+                                    <tbody>
+                                      <tr>
+                                        <td bgcolor="#ffffff"><table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <tbody>
+                                              <tr>
+                                                <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tbody>
+														 <tr>
+    <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+            <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tbody>
+                <tr>
+                <td align="left" valign="top"><img alt="" height="7" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="display:block;width:1px; height:30px;" width="1"></td>
+                </tr>
+                <tr>
+                <td align="left" valign="top"><img alt="Citi" title="Citi" border="0" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/citi-logo3.png" width="68" style="display:block; border-style: none; border-style: none;"></td>
+                </tr>
+                <tr>
+                <td align="left" valign="top"><img alt="" height="30" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="display:block;width:1px; height:30px;" width="1"></td>
+                </tr>
+                </tbody>
+            </table></td>
+            <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+        </tr>
+    </tbody>
+    </table></td>
+</tr>
+																		<tr>
+    <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tbody>
+            <tr>
+                <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                    <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody>
+                                                                <tr valign="top">
+                                                                <td style="font-family:arial, verdana, helvetica; font-size:36x; color:#333333;line-height:36px; text-align: center; letter-spacing: 0px;"><font style="font-family:arial, verdana, helvetica; font-size:36px; color:#000000;line-height:36px; text-align: center; letter-spacing: 0px;">Credit Card Transaction</font></td>
+                                                              </tr>
+                        <tr>
+                        <td align="left" valign="top"><img alt="" height="30" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="display:block;width:1px; height:30px;" width="1"></td>
+                        </tr>
+                    </tbody>
+                    </table></td>
+                <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+            </tr>
+        </tbody>
+    </table></td>
+</tr>
+                                              
+                                              <!--Body copy-->
+                                              
+                                              <tr>
+                                                <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tbody>
+                                                      <tr>
+                                                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                                                        <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                            <tbody>
+                                                              <tr valign="top" style="text-align: left;">
+                                                                <td style="font-family:arial, verdana, helvetica; letter-spacing: 0px; font-size:16px; color:#333333;line-height:21px;">Dear Valued Customer,<br><br> 
+We would like to inform you that there is a charge made on your Citi Rewards Card:
+</td>
+                                                              </tr>
+																
+																<tr valign="top">
+                                                <td height="30" style="line-height:30px;"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="30" border="0" alt=""></td>
+                                              </tr>
+															
+                                                            </tbody>
+                                                          </table></td>
+                                                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                                                      </tr>
+                                                    </tbody>
+                                                  </table></td>
+                                              </tr>
+                                              
+												
+                                              <!--Body copy ends-->
+                                              
+                                  
+                                              
+                                                
+                                                <tr>
+        <td align="left" valign="top">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tbody>
+                    <tr>
+                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt="" /></td>
+                        <td align="left" valign="top">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tbody>
+									<tr>
+                                        <td>
+                                            <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td height="20" style="font-family:arial, verdana, helvetica; font-size:15px; color:#dbdbdb;  padding: 10px" bgcolor="#dbdbdb" valign="middle">
+                                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="top" align="left" style="font-family: arial, verdana, helvetica; font-size: 15px; color:#0F1632; line-height: 20px;">
+                                                                            Account number: XXXX-XXXX-XXXX-3333
+
+                                                                        </td>
+                                                                    </tr>
+																
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+
+                                                    </tr>
+
+
+                                                             <tr>
+                                                        <td height="20" style="font-family:arial, verdana, helvetica; font-size:15px; color:#eeeeee; padding: 10px" bgcolor="#eeeeee" valign="middle">
+                                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="top" align="left" style="font-family: arial, verdana, helvetica; font-size: 15px; color:#0F1632; line-height: 20px;">
+                                                                            Transaction date: 04/11/26
+
+                                                                        </td>
+                                                                    </tr>
+																
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+
+                                                    </tr>
+                                                    
+                                                         <tr>
+                                                        <td height="20" style="font-family:arial, verdana, helvetica; font-size:15px; color:#dbdbdb; padding: 10px" bgcolor="#dbdbdb" valign="middle">
+                                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="top" align="left" style="font-family: arial, verdana, helvetica; font-size: 15px; color:#0F1632; line-height: 20px;">
+                                                                     Transaction time: 12:48:30
+
+                                                                        </td>
+                                                                    </tr>
+																
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                    
+													      <tr>
+                                                        <td height="20" style="font-family:arial, verdana, helvetica; font-size:15px; color:#eeeeee; padding: 10px" bgcolor="#eeeeee" valign="middle">
+                                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="top" align="left" style="font-family: arial, verdana, helvetica; font-size: 15px; color:#0F1632; line-height: 20px;">
+                                                                           Transaction amount: SGD86.50
+
+                                                                        </td>
+                                                                    </tr>
+																
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                     <tr>
+                                                        <td height="20" style="font-family:arial, verdana, helvetica; font-size:15px; color:#dbdbdb; padding: 10px" bgcolor="#dbdbdb" valign="middle">
+                                                            <table cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td valign="top" align="left" style="font-family: arial, verdana, helvetica; font-size: 15px; color:#0F1632; line-height: 20px;">
+                                                                   Transaction  details     : AMAZE* HAWKER HUB      SINGAPORE     SGP
+ 
+                                                                        </td>
+                                                                    </tr>
+																
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                       
+                                                    </tr>
+
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+
+
+
+
+                                </tbody>
+                            </table>
+                        </td>
+                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt="" /></td>
+                    </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
+												 <tr valign="top">
+                                                <td height="30" style="line-height:30px;"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="30" border="0" alt=""></td>
+                                              </tr>
+												
+												<!---Signature--->
+												<tr>
+                                        <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <tbody>
+                                              <tr>
+                                                <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                                                <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tbody>
+														<tr valign="top" style="text-align: left;">
+                                                        <td style="font-family:arial, verdana, helvetica; letter-spacing: 0px; font-size:16px; color:#333333;line-height:21px;">If you did not make this request, please call our hotline immediately.<br><br>
+Thank you for banking with Citi.</td></tr></tbody>
+                                                  </table></td>
+                                                <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                                              </tr>
+                                            </tbody>
+                                          </table></td>
+                                      </tr>
+                                               
+                                                
+                                                
+											 <tr valign="top">
+                                                <td height="30" style="line-height:30px;"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="30" border="0" alt=""></td>
+                                              </tr>	
+												
+                                              <!--------Security Banner------->
+                                              <tr>
+                                                <td align="left" valign="top"><table width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#eeeeee">
+                                                    <tbody>
+                                                      <tr>
+                                                        <td><table border="0" cellpadding="0" cellspacing="0" style="width: 100%">
+                                                            <tbody>
+                                                              <tr>
+                                                                <td height="20" colspan="3"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="20" border="0" alt=""></td>
+                                                              </tr>
+                                                              <tr valign="top">
+                                                                <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                    <tbody>
+                                                                      <tr>
+                                                                        <td width="30"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="display:block;" width="10" height="1" alt=""></td>
+                                                                        <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                            <tbody>
+                                                                              <tr>
+                                                                                <td><table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                                                                    <tbody>
+                                                                                      <tr valign="top">
+                                                                                        <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                                            <tbody>
+                                                                                              <tr>
+                                                                                                <td><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                                                    <tbody>
+                                                                                                      <tr>
+                                                                                                        <td align="center" valign="middle" class="column-stack"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/icon-lock-4.png" width="59" style="display: inline-block; border: none;" alt=""></td>
+                                                                                                        <td height="1" class="column-stack"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="20" height="1" border="0" alt=""></td>
+                                                                                                        <td width="0%" class="mob-hide" style="border-right:1px solid #333333;"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="1" border="0" alt=""></td>
+                                                                                                        <td height="1" class="column-stack"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="20" height="1" border="0" alt=""></td>
+                                                                                                        <td class="column-stack"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                                                                            <tbody>
+                                                                                                              <tr valign="top">
+                                                                                                                <td align="left" valign="middle" class="txt-center" style="font-family:arial, verdana, helvetica; font-size:12px; color:#00b0b9;line-height:16px;"><font style="font-family:arial, verdana, helvetica; font-size:12px; color:#333333;line-height:16px;">Never provide your One-Time PIN (OTP) to anyone. Always verify that the OTP you are entering is related to the transaction that you are performing. This includes authorising an online purchase or adding your credit/debit card to your mobile wallet (Apple, Google, or Samsung Pay) or when the SMS OTP is triggered for your Citi Mobile<sup style="line-height: 0px;">®</sup> App registration.</font></td>
+                                                                                                              </tr>
+                                                                                                              <tr>
+                                                                                                                <td height="5" colspan="3"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="5" border="0" alt=""></td>
+                                                                                                              </tr>
+                                                                                                              <tr valign="top">
+                                                                                                                <td align="left" valign="middle" class="txt-center" style="font-family:arial, verdana, helvetica; font-size:12px; color:#00b0b9;line-height:16px;"><font style="font-family:arial, verdana, helvetica; font-size:12px; color:#333333;line-height:16px;">Citi will never call you to ask for your personal login credentials i.e. User ID & password.</font></td>
+                                                                                                              </tr>
+                                                                                                              <tr>
+                                                                                                                <td height="5" colspan="3"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="5" border="0" alt=""></td>
+                                                                                                              </tr>
+                                                                                                              <tr valign="top">
+                                                                                                                <td align="left" valign="middle" class="txt-center" style="font-family:arial, verdana, helvetica; font-size:12px; color:#00b0b9;line-height:16px;"><font style="font-family:arial, verdana, helvetica; font-size:12px; color:#333333;line-height:16px;">Always check SMS and email alerts from Citi relating to your account and report any unauthorised transactions to Citi immediately.</font></td>
+                                                                                                              </tr>
+                                                                                                              <tr>
+                                                                                                                <td height="5" colspan="3"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="5" border="0" alt=""></td>
+                                                                                                              </tr>
+                                                                                                              <tr valign="top">
+                                                                                                                <td align="left" valign="middle" class="txt-center" style="font-family:arial, verdana, helvetica; font-size:12px; color:#00b0b9;line-height:16px;"><font style="font-family:arial, verdana, helvetica; font-size:12px; color:#333333;line-height:16px;">For online security tips, please refer to the bottom of the Citibank Singapore 
+                                                                                                                  website, and click on "Security Tips".</font></td>
+                                                                                                              </tr>
+                                                                                                            </tbody>
+                                                                                                          </table></td>
+                                                                                                      </tr>
+                                                                                                    </tbody>
+                                                                                                  </table></td>
+                                                                                              </tr>
+                                                                                            </tbody>
+                                                                                          </table></td>
+                                                                                      </tr>
+                                                                                      <tr valign="top"> </tr>
+                                                                                    </tbody>
+                                                                                  </table></td>
+                                                                              </tr>
+                                                                            </tbody>
+                                                                          </table></td>
+                                                                        <td width="30"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="display:block;" width="10" height="1" alt=""></td>
+                                                                      </tr>
+                                                                    </tbody>
+                                                                  </table></td>
+                                                              </tr>
+                                                              <tr>
+                                                                <td height="20" colspan="3"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="20" border="0" alt=""></td>
+                                                              </tr>
+                                                            </tbody>
+                                                          </table></td>
+                                                      </tr>
+                                                    </tbody>
+                                                  </table></td>
+                                              </tr>
+                                              
+                                              <!--------Security Banner End-------->
+                                              <tr valign="top">
+                                                <td height="30" style="line-height:30px;"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="30" border="0" alt=""></td>
+                                              </tr>
+                                            
+                                              <tr>
+                                                <td align="left" valign="top" bgcolor="#f2f2f2"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                    <tbody>
+                                                      <tr>
+                                                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:30px;display:block;" width="30" alt=""></td>
+                                                        <td align="left" valign="top"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                            <tbody>
+                                                              <!-- Section 1 --> 
+                                                              <!-- Template Body -->
+                                                              <tr>
+                                                                <td align="left" height="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="height:30px;display:block;" height="30" alt=""></td>
+                                                              </tr>
+                                                              <tr>
+                                                                <td><table cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                                    <tbody>
+                                                                      <tr>
+                                                                        <td style="text-align:justify"><span style="font-size:12px; font-family:arial, verdana, Helvetica; color:#333333;"><strong>Important Information</strong></span></td>
+                                                                      </tr>
+																		  <tr>
+                                                                        <td height="10"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="10" alt=""></td>
+                                                                      </tr>
+                                                                      <tr>
+                                                                        <td style="font-size:12px; font-family:arial, verdana, Helvetica; color:#333333;line-height:18px;"><span style="font-size:12px; font-family:arial, verdana, Helvetica; color:#333333;line-height:18px;">Please do not reply to the email as it is auto-generated. To contact us, please log in to the Citi Mobile<sup style="line-height: 0px; font-size: 8px">®</sup> App to send us a message or contact our CitiPhone hotline from 8am to 8pm daily. If you need to report a scam or fraud on your account, please contact us immediately. For the CitiPhone hotline, visit the Citibank Singapore website, click on "Contact Information" at the bottom of the page.</span></td>
+                                                                      </tr>
+                                                                  
+                                                                      <tr>
+                                                                        <td height="10"><img style="display:block;" src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" width="1" height="10" alt=""></td>
+                                                                      </tr>
+                                                                     
+                                                                      <tr>
+                                                                        <td style="font-size:12px; font-family:arial, verdana, Helvetica; color:#333333;line-height:18px;"><span style="font-size:12px; font-family:arial, verdana, Helvetica; color:#333333;">© 2025 Citibank Singapore Limited. Citi, Citibank, Citi and Arc Design, and other marks used herein are service marks of Citigroup Inc. or its affiliates, used and registered throughout the world. Citibank Singapore Limited Co. Reg. No. 200309485K.</span></td>
+                                                                      </tr>
+                                                                    </tbody>
+                                                                  </table></td>
+                                                              </tr>
+                                                              <tr>
+                                                                <td align="left" height="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="height:30px;display:block;" height="30" alt=""></td>
+                                                              </tr>
+                                                              <!-- Section 1 -->
+                                                            </tbody>
+                                                          </table></td>
+                                                        <td align="left" width="30" valign="top"><img src="https://www.citibank.com.sg//citi-alerts/Credit-Card-Payment/spacer.png" style="width:19px;display:block;" width="30" alt=""></td>
+                                                      </tr>
+                                                    </tbody>
+                                                  </table></td>
+                                              </tr>
+                                            </tbody>
+                                          </table></td>
+                                      </tr>
+                                    </tbody>
+                                  </table></td>
+                              </tr>
+                            </tbody>
+                          </table></td>
+                      </tr>
+                    </tbody>
+                  </table></td>
+              </tr>
+            </tbody>
+          </table></td>
+      </tr>
+    </tbody>
+  </table>
+			</td>
+      </tr>
+    </tbody>
+  </table>
+</center>
+</body>
+
+</html>
+------=_Part_000002_0000000002.1790000000000--

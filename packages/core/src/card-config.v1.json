@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "as_of": "2026-12-07",
+  "sources": [
+    "https://milelion.com/2026/08/10/review-uob-visa-signature-card/",
+    "https://milelion.com/2026/03/10/goodbye-uob-preferred-platinum-visa-hello-uob-preferred-visa/",
+    "https://milelion.com/2026/08/11/review-dbs-womans-world-card/",
+    "https://milelion.com/credit-cards/guide/"
+  ],
+  "keyword_sets": {
+    "petrol": ["SHELL", "ESSO", "CALTEX", "SPC", "SINOPEC"],
+    "travel": ["AIRLINE", "AIRWAYS", "AIRASIA", "SCOOT", "SINGAPORE AIR", "JETSTAR", "AGODA", "BOOKING.COM", "EXPEDIA", "TRAVELOKA", "TRIP.COM", "KLOOK", "HOTEL", "MARRIOTT", "HILTON", "AIRBNB"],
+    "wallet_topup": ["GRABPAY", "GRAB TOP", "YOUTRIP", "REVOLUT", "WISE PAYMENTS", "SHOPEEPAY", "TOP-UP", "TOPUP"],
+    "government": ["IRAS", "ICA ", "AXS", "LTA ", "HDB ", "MOM ", "SINGPOST AXS"],
+    "utilities": ["SP SERVICES", "SP DIGITAL", "SP GROUP", "PUB "],
+    "insurance": ["INSURANCE", "AIA ", "PRUDENTIAL", "GREAT EASTERN", "INCOME INSURANCE", "MANULIFE", "AVIVA", "SINGLIFE"],
+    "education": ["UNIVERSITY", "SCHOOL", "POLYTECHNIC", "SKILLSFUTURE", "TUITION"],
+    "charity": ["CHARITY", "GIVING.SG", "DONATION"],
+    "real_estate": ["PROPERTY MGT", "RENT PAYMENT", "CONDO MCST", "MCST"]
+  },
+  "cards": [
+    {
+      "card_key": "uob_vs",
+      "display_name": "UOB Visa Signature",
+      "bank": "uob",
+      "network": "visa",
+      "last4": [],
+      "wallet_name": "UOB VS",
+      "points_currency": "UNI$",
+      "miles_per_point": 2,
+      "base": { "points_per_block": 1, "block_sgd": 5, "rounding": "per_txn_floor" },
+      "period": { "type": "statement", "statement_day": 31 },
+      "buckets": [
+        {
+          "key": "local_contactless",
+          "label": "Local contactless + petrol (SGD)",
+          "match": { "channel": ["contactless", "contactless_unverified"], "currency": "SGD" },
+          "also_match_mcc": ["5541", "5542"],
+          "also_match_keywords": ["petrol"],
+          "unverified": "earn",
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "period_total_floor",
+          "min_spend_sgd": 1000,
+          "cap_sgd": 1200
+        },
+        {
+          "key": "fcy",
+          "label": "Foreign currency",
+          "match": { "currency": "FCY" },
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "period_total_floor",
+          "min_spend_sgd": 1000,
+          "cap_sgd": 1200
+        }
+      ],
+      "exclusions": ["education", "charity", "government", "insurance", "utilities", "wallet_topup", "real_estate"]
+    },
+    {
+      "card_key": "uob_pv",
+      "display_name": "UOB Preferred Visa",
+      "bank": "uob",
+      "network": "visa",
+      "last4": [],
+      "wallet_name": "UOB PV",
+      "points_currency": "UNI$",
+      "miles_per_point": 2,
+      "base": { "points_per_block": 1, "block_sgd": 5, "rounding": "per_txn_floor" },
+      "period": { "type": "calendar" },
+      "buckets": [
+        {
+          "key": "mobile_contactless",
+          "label": "Mobile contactless (Apple/Google/Samsung Pay)",
+          "match": { "channel": ["contactless", "contactless_unverified"] },
+          "unverified": "cap_only",
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "per_txn_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": 600
+        },
+        {
+          "key": "online_mcc",
+          "label": "Selected online (retail, dining, groceries, entertainment)",
+          "match": { "channel": ["online"] },
+          "exclude_keywords": ["travel"],
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "per_txn_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": 600
+        }
+      ],
+      "exclusions": ["education", "charity", "government", "insurance", "utilities", "wallet_topup", "real_estate"]
+    },
+    {
+      "card_key": "dbs_ww",
+      "display_name": "DBS Woman's World",
+      "bank": "dbs",
+      "network": "mastercard",
+      "last4": [],
+      "wallet_name": "DBS WW",
+      "points_currency": "DBS Points",
+      "miles_per_point": 2,
+      "points_expiry_months": 12,
+      "earns_on_amaze": false,
+      "base": { "points_per_block": 1, "block_sgd": 5, "rounding": "per_txn_pro_rata_floor" },
+      "period": { "type": "calendar" },
+      "buckets": [
+        {
+          "key": "online",
+          "label": "Online (SGD or FCY)",
+          "match": { "channel": ["online"] },
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "per_txn_pro_rata_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": 1000
+        },
+        {
+          "key": "offline_fcy",
+          "label": "Offline foreign currency (1.2 mpd)",
+          "match": { "channel": ["contactless", "contactless_unverified", "in_store", "unknown"], "currency": "FCY" },
+          "bonus_points_per_block": 2,
+          "bonus_rounding": "per_txn_pro_rata_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": null
+        }
+      ],
+      "exclusions": ["education", "charity", "government", "insurance", "utilities", "wallet_topup", "real_estate"]
+    },
+    {
+      "card_key": "citi_rewards",
+      "display_name": "Citi Rewards",
+      "bank": "citi",
+      "network": "visa",
+      "last4": [],
+      "wallet_name": "Citi Rewards",
+      "points_currency": "ThankYou Points",
+      "miles_per_point": 0.4,
+      "base": { "points_per_block": 1, "block_sgd": 1, "rounding": "per_txn_floor" },
+      "period": { "type": "statement", "statement_day": 31 },
+      "buckets": [
+        {
+          "key": "amaze",
+          "label": "Amaze-routed",
+          "match": { "amaze": true },
+          "cap_group": "citi_10x",
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "per_txn_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": 1000
+        },
+        {
+          "key": "online",
+          "label": "Online (excl. travel)",
+          "match": { "channel": ["online"] },
+          "exclude_keywords": ["travel"],
+          "cap_group": "citi_10x",
+          "bonus_points_per_block": 9,
+          "bonus_rounding": "per_txn_floor",
+          "min_spend_sgd": null,
+          "cap_sgd": 1000
+        }
+      ],
+      "exclusions": ["education", "charity", "government", "insurance", "utilities", "wallet_topup", "real_estate"]
+    }
+  ],
+  "tap_next": {
+    "in_store": [
+      { "card_key": "uob_vs", "bucket_key": "local_contactless" },
+      { "card_key": "uob_pv", "bucket_key": "mobile_contactless" },
+      { "card_key": "citi_rewards", "bucket_key": "amaze", "via": "Amaze" }
+    ],
+    "online": [
+      { "card_key": "dbs_ww", "bucket_key": "online" },
+      { "card_key": "citi_rewards", "bucket_key": "online" }
+    ],
+    "overseas": [
+      { "card_key": "uob_vs", "bucket_key": "fcy" },
+      { "card_key": "dbs_ww", "bucket_key": "offline_fcy" }
+    ]
+  }
+}

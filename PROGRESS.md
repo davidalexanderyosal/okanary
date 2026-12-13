@@ -153,3 +153,45 @@ Totals: 225 core + 265 worker + 140 web tests passing; web and worker builds exi
 - The Apple receipt parser is UNVERIFIED (synthetic fixtures only); generic receipts depend on Workers AI (remote-only, faked in tests).
 - Push actions (Transferred / Skip on pledge notifications) call the API from the service worker with the Access cookie; check on the phone that Cloudflare Access lets those requests through.
 - Price APIs were never called for real: verify the Finnhub / Alpha Vantage / CoinGecko responses once the keys exist ("Refresh now" on the Net worth tab).
+
+# Card Maximiser (docs/card-maximiser-spec.md), branch `feature/card-maximiser`
+Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched.
+
+## Milestone 1 — Data model, card config, rules engine: DONE
+- Migration 0010: `cards`, `raw_events`, `period_summaries`; card columns added to `transactions` (no second table).
+- `packages/core/src/card-config.v1.json` (as_of 2026-12-07) + `loadCardConfig` validator; four cards (UOB Visa Signature, UOB Preferred Visa, DBS Woman's World, Citi Rewards) and Tap-next order.
+- `card-rules.ts`: pure engine (`classifyTxn`, `computeCardPeriod`, `tapNext`, periods, Amaze). Spec tests: VS S$999.99 / S$1,000 / S$1,250, bonus on period total, PV per-txn rounding + physical-tap case, Citi combined cap, DBS WW, refunds, exclusions.
+- Sample month (`card-sample.ts`, `worker/seed/card-sample-month.sql`, `npm run db:seed:cards:local`).
+
+## Milestone 2 — Wallet ingest: DONE
+- `POST /api/ingest/wallet`: bearer token (constant-time), 4 KB limit, zod validation, per-isolate rate limit, currency from symbol/code, negative → 422, zero/blank → incomplete event completed by the email, idempotent per card+amount+time. README has the Shortcuts steps and field mapping; the Setup page matches.
+
+## Milestone 3 — Email Worker, parsers, dedup: DONE
+- Exact sender allowlist, DKIM required, Gmail forwarding confirmation passed through, postal-mime parsing, PAN masking, SHA-256 idempotency, no raw email stored, non-transaction mail ignored.
+- DBS and Citi parsers built on anonymised real templates (`tests/fixtures/dbs`, `tests/fixtures/citi`); UOB stubbed (TODO, no sample). Workers AI fallback → review.
+- Dedup/merge per spec with the four spec tests (+ no-match case).
+
+## Milestone 4 — Card Maximiser screen: DONE
+- `/cards` (Settings → Card Maximiser): Tap next (in store / online / overseas), per-card bucket bars (amber/green/grey, min marker, near-period-end buffer), est. miles this period and YTD, points expiry hint, review queue with one-tap actions (`/cards#review`), card settings and delete-card-data.
+- Push alerts use the existing web push via the nudge gate (cap 90% / reached, minimum at risk, Wallet-only after 24 h, AI-fallback share).
+- Cloudflare Access setup documented in the README (no account settings changed).
+
+## Needs David (Card Maximiser)
+- **Wallet:** rename each card (e.g. `UOB VS`, `UOB PV`, `DBS WW`, `Citi RW`) and create the Wallet automation (README → Card Maximiser → iOS Shortcuts).
+- **Card settings in the app:** last four digits, Wallet name and statement day (DBS WW, Citi Rewards) for each card.
+- **Email:** Email Routing address `txn@<domain>` → Worker; Gmail forwarding address + filters for `ibanking.alert@dbs.com`, `alerts@citibank.com.sg`, `unialerts@uobgroup.com`.
+- **Ingest token:** `npx wrangler secret put INGEST_TOKEN` (or generate on the Setup page) and put it in the Shortcut; add the Access bypass for `/api/ingest/`.
+- **Bank alert thresholds:** set each bank's card alert threshold to S$0.01 (or the lowest allowed) so every charge sends an email.
+- **UOB:** forward one real UOB transaction alert so the parser can be built (until then UOB alerts go via the AI fallback to review).
+- Apply migration 0010 remotely and deploy when ready (`npm run db:migrate:remote`, `npm run deploy`).
+
+## Known limitations (Card Maximiser)
+- No refund alert samples: refunds are detected by keyword and always reviewed.
+- Pre-authorisation matching (7-day, same merchant) not implemented; a changed final amount shows as a second charge.
+- Card rules are as of 2026-12-07 from the sources in the config; banks change terms, so update the JSON and bump `as_of`.
+- The screen was checked in desktop Chromium with mocked data, not on the iPhone.
+
+## Card Maximiser deploy (2026-12-13)
+- Migration 0010 applied to the live D1 (restore point taken first); new version deployed by the GitHub Actions workflow (`.github/workflows/deploy.yml`, secret `CLOUDFLARE_API_TOKEN`).
+- Cloudflare Access switched on: one-time PIN login for the owner's email on `/api` of the workers.dev app (1-month session; the static PWA shell is public so the installed app can load and update, and it hops through `/api/auth/login` to sign in), bypass for `/api/ingest/` (bearer token). Worker preview URLs disabled (`preview_urls: false`).
+- Still to do: buy the Okanary domain in Cloudflare, then Email Routing `txn@<domain>` → Worker, Gmail forwarding + filters, and move Access to the new hostname.

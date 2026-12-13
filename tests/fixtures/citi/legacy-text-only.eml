@@ -1,0 +1,33 @@
+Authentication-Results: mx.cloudflare.net; dkim=pass header.d=citibank.com.sg header.s=maila header.b=CCCCCCCC; spf=pass smtp.mailfrom=citibank.com.sg; dmarc=pass header.from=citibank.com.sg; arc=pass
+Date: Tue, 17 Jun 2025 20:15:50 +0800
+Message-ID: <000000003.1750000000003.JavaMail.fixture@example.invalid>
+From: Citibank Singapore <alerts@citibank.com.sg>
+To: CARDHOLDER@EXAMPLE.COM
+Subject: Citi Alerts - Credit Card/Ready Credit Transaction
+Mime-Version: 1.0
+Content-Type: multipart/alternative; 
+	boundary="----=_Part_000002_0000000002.1790000000000"
+
+------=_Part_000002_0000000002.1790000000000
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: binary
+
+Dear Customer,
+We would like to inform you that there is a charge made on your Citi Rewards Card:
+
+
+Account Number           : XXXX-XXXX-XXXX-3333
+Transaction date         : 17/06/25
+Transaction time         : 20:15:42
+Transaction amount       : SGD1249.00
+Transaction  details     : AMAZE* GADGET STORE    +6560000000   SGP
+
+
+Thank you for using Citi Alerts.
+
+Citibank Online
+Citibank Singapore Ltd
+Co.Reg. No. 200309485K
+
+Please do not reply to this email. To view or amend your Citi Alerts Profile, simply login to Citibank Online with your username and password. Alternatively, you may call our 24-Hour CitiPhone hotline available on our Citibank website for assistance or any other enquiries.
+------=_Part_000002_0000000002.1790000000000--

@@ -8,6 +8,7 @@ import { Home } from "./pages/Home";
 import { Goals } from "./pages/Goals";
 import { Plan } from "./pages/Plan";
 import { Budgets } from "./pages/Budgets";
+import { Cards } from "./pages/Cards";
 import { Import } from "./pages/Import";
 import { Raw } from "./pages/Raw";
 import { Review } from "./pages/Review";
@@ -65,6 +66,7 @@ function Shell() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/setup" element={<Setup />} />
           <Route path="/review" element={<Review />} />
+          <Route path="/cards" element={<Cards />} />
           <Route path="/raw" element={<Raw />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/import" element={<Import />} />

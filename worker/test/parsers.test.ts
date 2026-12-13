@@ -1,50 +1,98 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import PostalMime from "postal-mime";
-import { bankForDomain, dkimPass, receiptKindForSender } from "../src/email-auth";
-import { htmlToText, sgtWallToUtc } from "../src/parsers/common";
+import { NON_TRANSACTION_SUBJECT, bankForSender, dkimPass, receiptKindForSender } from "../src/email-auth";
+import { htmlToText, sgtWallToUtc, splitMerchantField, stripPans } from "../src/parsers/common";
 import { parseAlert } from "../src/parsers";
 import { parseAppleReceipt } from "../src/parsers/apple-receipt";
 import { extractReceiptWithAi } from "../src/parsers/receipt-ai";
 
-// Fixtures are SYNTHETIC (invented). See worker/fixtures and PROGRESS.md: DBS/Citi parsers are UNVERIFIED until real samples exist.
 const fx = (name: string) => env.FIXTURES[name]!;
+/** Anonymised real templates (tests/fixtures/<bank>/<case>.eml): parsed the way the email handler does. */
+async function eml(name: string) {
+  const bytes = Uint8Array.from(atob(env.BANK_FIXTURES[name]!), (ch) => ch.charCodeAt(0));
+  const m = await PostalMime.parse(bytes);
+  return { body: { text: m.text?.trim() || htmlToText(m.html ?? ""), html: m.html ?? null }, sentAt: new Date(m.date!).toISOString(), subject: m.subject ?? "" };
+}
 async function body(name: string) {
   const m = await PostalMime.parse(fx(name));
   return { text: m.text?.trim() || htmlToText(m.html ?? ""), sentAt: new Date(m.date!).toISOString() };
 }
+async function synthetic(name: string) {
+  const m = await PostalMime.parse(fx(name));
+  return { body: { text: m.text?.trim() || htmlToText(m.html ?? ""), html: m.html ?? null }, sentAt: new Date(m.date!).toISOString() };
+}
 
-describe("DBS parser (UNVERIFIED, synthetic fixtures)", () => {
-  it("labeled layout, SGD", async () => {
-    const { text, sentAt } = await body("synthetic-dbs-sgd");
-    expect(parseAlert("dbs", text, sentAt)).toEqual({ amount_minor: 1450, currency: "SGD", merchant: "YA KUN KAYA TOAST", card_last4: "1234", occurred_at: "2026-10-14T04:10:00.000Z" });
+describe("DBS parser (real template, anonymised fixtures)", () => {
+  it("local in-store, SGD: fixed-width merchant split into name / city / country", async () => {
+    const { body, sentAt } = await eml("dbs/local-instore");
+    expect(parseAlert("dbs", body, sentAt)).toEqual({
+      amount_minor: 840, currency: "SGD", merchant: "KOPI CORNER - TANJONG", card_last4: "1111",
+      occurred_at: "2026-12-03T04:34:00.000Z", channel_hint: null, country: "SGP",
+    });
   });
-  it("foreign currency amount (JPY has no minor units)", async () => {
-    const { text, sentAt } = await body("synthetic-dbs-foreign");
-    expect(parseAlert("dbs", text, sentAt)).toMatchObject({ amount_minor: 1200, currency: "JPY", merchant: "LAWSON SHIBUYA", occurred_at: "2026-10-15T12:30:00.000Z" });
+  it("online merchant gets an online channel hint", async () => {
+    const { body, sentAt } = await eml("dbs/online-local");
+    expect(parseAlert("dbs", body, sentAt)).toMatchObject({ amount_minor: 4290, merchant: "WWW.PLAZAMART.SG", channel_hint: "online", country: "SGP", occurred_at: "2026-12-05T13:05:00.000Z" });
   });
-  it("sentence layout with explicit year", async () => {
-    const { text, sentAt } = await body("synthetic-dbs-sentence");
-    expect(parseAlert("dbs", text, sentAt)).toMatchObject({ amount_minor: 890, currency: "SGD", merchant: "TOAST BOX", card_last4: "1234", occurred_at: "2026-10-16T01:03:00.000Z" });
+  it("overseas merchant charged in SGD keeps SGD and the country", async () => {
+    const { body, sentAt } = await eml("dbs/overseas-merchant-sgd");
+    expect(parseAlert("dbs", body, sentAt)).toMatchObject({ amount_minor: 18830, currency: "SGD", merchant: "TourHub Europe GmbH", country: "DEU", occurred_at: "2026-11-18T12:12:00.000Z" });
   });
-  it("HTML-only email (table rows become Label: value lines)", async () => {
-    const { text, sentAt } = await body("synthetic-dbs-html");
-    expect(parseAlert("dbs", text, sentAt)).toMatchObject({ amount_minor: 2500, merchant: "COLD STORAGE & CO", card_last4: "1234" });
+  it("Dec 2024 template: foreign currency with .00 (JPY has no minor units), raw '&', <br />", async () => {
+    const { body, sentAt } = await eml("dbs/foreign-currency-jpy");
+    expect(parseAlert("dbs", body, sentAt)).toMatchObject({ amount_minor: 12800, currency: "JPY", merchant: "SAKURA RAMEN SHINJUKU", card_last4: "2222", country: "JPN", occurred_at: "2024-12-09T06:05:00.000Z" });
+  });
+  it("year inferred from the email date at a year end", async () => {
+    const { body, sentAt } = await eml("dbs/month-end-online");
+    expect(parseAlert("dbs", body, sentAt)).toMatchObject({ amount_minor: 6000, occurred_at: "2026-12-31T15:58:00.000Z" });
   });
   it("returns null for a layout it can't read (-> LLM fallback)", async () => {
-    const { text, sentAt } = await body("synthetic-dbs-garbled");
-    expect(parseAlert("dbs", text, sentAt)).toBeNull();
+    const { body, sentAt } = await synthetic("synthetic-dbs-garbled");
+    expect(parseAlert("dbs", body, sentAt)).toBeNull();
   });
 });
 
-describe("Citi parser (UNVERIFIED, synthetic fixtures)", () => {
-  it("sentence layout", async () => {
-    const { text, sentAt } = await body("synthetic-citi-sgd");
-    expect(parseAlert("citi", text, sentAt)).toEqual({ amount_minor: 2890, currency: "SGD", merchant: "GRAB*A-3JKD92 SINGAPORE SG", card_last4: "4321", occurred_at: "2026-10-14T11:05:00.000Z" });
+describe("Citi parser (real template, anonymised fixtures)", () => {
+  it("online, foreign currency (USD), dd/mm/yy + HH:MM:SS in SGT", async () => {
+    const { body, sentAt } = await eml("citi/online-fcy-usd");
+    expect(parseAlert("citi", body, sentAt)).toEqual({
+      amount_minor: 12900, currency: "USD", merchant: "NIMBUSCRM", card_last4: "3333",
+      occurred_at: "2026-10-21T08:20:00.000Z", channel_hint: null, country: "USA",
+    });
   });
-  it("labeled layout", async () => {
-    const { text, sentAt } = await body("synthetic-citi-labeled");
-    expect(parseAlert("citi", text, sentAt)).toMatchObject({ amount_minor: 680, merchant: "STARBUCKS VIVOCITY", card_last4: "4321", occurred_at: "2026-10-15T00:18:00.000Z" });
+  it("Amaze-routed SGD charge keeps the AMAZE* prefix (the rules engine strips it)", async () => {
+    const { body, sentAt } = await eml("citi/amaze-local");
+    expect(parseAlert("citi", body, sentAt)).toMatchObject({ amount_minor: 8650, currency: "SGD", merchant: "AMAZE* HAWKER HUB", country: "SGP", occurred_at: "2026-11-04T04:48:00.000Z" });
+  });
+  it("2025 text-only layout; a phone number in the city column means card-not-present (online)", async () => {
+    const { body, sentAt } = await eml("citi/legacy-text-only");
+    expect(parseAlert("citi", body, sentAt)).toMatchObject({ amount_minor: 124900, merchant: "AMAZE* GADGET STORE", channel_hint: "online", occurred_at: "2025-06-17T12:15:00.000Z" });
+  });
+  it("a payment-received alert is not a purchase", async () => {
+    const { body, sentAt, subject } = await eml("citi/payment-received");
+    expect(parseAlert("citi", body, sentAt)).toBeNull();
+    expect(NON_TRANSACTION_SUBJECT.test(subject)).toBe(true);
+  });
+});
+
+describe("UOB parser (TODO: no sample yet)", () => {
+  it("is a stub that returns null, so UOB alerts go to the AI fallback and review", () => {
+    expect(parseAlert("uob", { text: "anything" }, "2026-12-01T00:00:00Z")).toBeNull();
+  });
+});
+
+describe("merchant field and PAN stripping", () => {
+  it("splits fixed-width fields, falls back on double spaces", () => {
+    expect(splitMerchantField("KOPI CORNER - TANJONG  Singapore     SGP")).toEqual({ name: "KOPI CORNER - TANJONG", city: "Singapore", country: "SGP" });
+    expect(splitMerchantField("SHOP  CITY  JPN")).toEqual({ name: "SHOP", city: "CITY", country: "JPN" });
+    expect(splitMerchantField("SOMETHING ODD")).toEqual({ name: "SOMETHING ODD", city: null, country: null });
+  });
+  it("removes anything that looks like a full card number, keeps masked numbers, refs and phones", () => {
+    const r = stripPans("Card 4111 1111 1111 1111 and 5500-0000-0000-0004 and 4111111111111111");
+    expect(r).toEqual({ text: "Card [card number removed] and [card number removed] and [card number removed]", stripped: 3 });
+    const keep = "Account Number : XXXX-XXXX-XXXX-3333 Ref SP1300000000000000000001 tel +6560000000 date 21/10/26";
+    expect(stripPans(keep)).toEqual({ text: keep, stripped: 0 });
   });
 });
 
@@ -55,13 +103,16 @@ describe("year inference", () => {
 });
 
 describe("sender trust", () => {
-  it("bank by domain incl. subdomains, extra domains, and rejects look-alikes", () => {
-    expect(bankForDomain("dbs.com")).toBe("dbs");
-    expect(bankForDomain("alerts.dbs.com.sg")).toBe("dbs");
-    expect(bankForDomain("citibank.com.sg")).toBe("citi");
-    expect(bankForDomain("dbs.com.evil.example")).toBeNull();
-    expect(bankForDomain("notdbs.com")).toBeNull();
-    expect(bankForDomain("bank.example", "bank.example:citi")).toBe("citi");
+  it("bank by exact sender address (real senders), extra senders/domains from env, rejects everything else", () => {
+    expect(bankForSender("ibanking.alert@dbs.com")).toBe("dbs");
+    expect(bankForSender("IBanking.Alert@DBS.com")).toBe("dbs");
+    expect(bankForSender("alerts@citibank.com.sg")).toBe("citi");
+    expect(bankForSender("unialerts@uobgroup.com")).toBe("uob");
+    expect(bankForSender("statements@citibank.com.sg")).toBeNull(); // statements, not purchases
+    expect(bankForSender("DBSAlert@dbs.com")).toBeNull();
+    expect(bankForSender("ibanking.alert@dbs.com.evil.example")).toBeNull();
+    expect(bankForSender("cards@bank.example", "cards@bank.example:citi")).toBe("citi");
+    expect(bankForSender("x@mail.bank.example", undefined, "bank.example:uob")).toBe("uob");
   });
   it("dkim must pass AND align with the From domain", () => {
     expect(dkimPass(["mx.cloudflare.net; dkim=pass header.d=dbs.com header.s=x; spf=fail"], "dbs.com")).toBe(true);
