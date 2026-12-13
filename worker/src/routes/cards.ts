@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { CHANNELS, mayPostNextPeriod, periodDaysLeft, periodRange, sgtDate, tapNext, type CardPeriodResult, type TapContext } from "@okanary/core";
-import { configSetFor, evaluateCardPeriod, loadCard, loadCards, periodOf, recomputeCardPeriod, refreshTxnCard, type LoadedCard } from "../cards";
+import { configSetFor, evaluateCardPeriod, loadCard, loadCards, periodOf, recomputeCardPeriod, refreshTxnCard, rekeyCard, type LoadedCard } from "../cards";
 import type { AppEnv } from "../env";
 import { nowIso } from "../util";
 
@@ -118,23 +118,6 @@ cards.patch("/cards/:id", async (c) => {
   if (v.statement_day !== undefined) await rekeyCard(db, card.id); // period boundaries moved
   return c.json({ ok: true });
 });
-
-/** Re-derive every period key of a card (statement day changed) and recompute the periods involved. */
-async function rekeyCard(db: D1Database, cardId: string): Promise<void> {
-  const card = (await loadCard(db, cardId))!;
-  const rows = (await db.prepare("SELECT id, occurred_at, period_key FROM transactions WHERE card_id = ?").bind(cardId).all<{ id: string; occurred_at: string; period_key: string | null }>()).results;
-  const periods = new Set<string>();
-  const stmts: D1PreparedStatement[] = [];
-  for (const r of rows) {
-    const pk = periodOf(card, r.occurred_at);
-    if (r.period_key) periods.add(r.period_key);
-    periods.add(pk);
-    if (pk !== r.period_key) stmts.push(db.prepare("UPDATE transactions SET period_key = ? WHERE id = ?").bind(pk, r.id));
-  }
-  if (stmts.length) await db.batch(stmts);
-  await db.prepare("DELETE FROM period_summaries WHERE card_id = ?").bind(cardId).run();
-  for (const p of periods) await recomputeCardPeriod(db, card, p);
-}
 
 /** Rebuild every card's period summaries (after a seed, a config change, or to repair). */
 cards.post("/cards/recompute", async (c) => {

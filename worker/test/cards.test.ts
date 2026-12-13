@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CARD_SAMPLE_EXPECTED } from "@okanary/core";
 import { createApp } from "../src/app";
-import { checkCardMinimumAlerts, checkLlmFallbackShare, ensureCards, flagWalletOnlyTxns } from "../src/cards";
+import { checkCardMinimumAlerts, checkLlmFallbackShare, ensureCards, flagWalletOnlyTxns, matchAccountForCard } from "../src/cards";
 import type { Deps } from "../src/deps";
 import type { Env } from "../src/env";
 import { handleEmail, type InboundEmail } from "../src/email";
@@ -53,6 +53,79 @@ describe("cards table", () => {
   it("rejects bad owner input (last four must be four digits)", async () => {
     const id = await cardId("uob_vs");
     expect((await app().request(`/api/cards/${id}`, json("PATCH", { last4: ["12345"] }), e)).status).toBe(400);
+  });
+});
+
+describe("accounts set up before Card Maximiser (old Settings screen)", () => {
+  const acct = (id: string, name: string, kind: string, bank: string | null, last4: string | null, wallet: string | null, day: number | null) =>
+    env.DB.prepare("INSERT INTO accounts (id, name, kind, bank, last4, wallet_card_name, statement_day) VALUES (?,?,?,?,?,?,?)").bind(id, name, kind, bank, last4, wallet, day).run();
+  const txn = (id: string, account: string, at: string, minor: number, source: string, merchant: string) =>
+    env.DB.prepare("INSERT INTO transactions (id, occurred_at, amount_minor, currency, amount_sgd_minor, status, source, merchant, account_id, created_at, updated_at) VALUES (?,?,?,'SGD',?,'confirmed',?,?,?,'x','x')")
+      .bind(id, at, minor, minor, source, merchant, account).run();
+  const card = (key: string) => env.DB.prepare("SELECT id, account_id, last4, wallet_name, statement_day FROM cards WHERE card_key = ?").bind(key)
+    .first<{ id: string; account_id: string; last4: string; wallet_name: string; statement_day: number | null }>();
+
+  beforeEach(async () => {
+    await acct("a-dbs", "DBS Woman's World Card", "credit", "DBS", "1111", "DBS WW Card", 20);
+    await acct("a-dbs-debit", "DBS Multiplier", "debit", "DBS", null, null, null);
+    await acct("a-citi", "Citi card", "credit", "Citibank", "3333", "Citi Card", 5);
+    await txn("old-tap", "a-dbs", "2026-12-01T04:00:00Z", 2_500, "applepay", "KOPI CORNER");
+    await txn("old-email", "a-citi", "2026-12-02T10:00:00Z", 8_650, "email", "AMAZE* HAWKER HUB");
+  });
+
+  it("each card takes over the owner's account with its last four, Wallet name and statement day, and adopts its history", async () => {
+    await ensureCards(env.DB);
+    const dbs = (await card("dbs_ww"))!;
+    const citi = (await card("citi_rewards"))!;
+    expect(dbs).toMatchObject({ account_id: "a-dbs", last4: '["1111"]', wallet_name: "DBS WW Card", statement_day: 20 });
+    expect(citi).toMatchObject({ account_id: "a-citi", last4: '["3333"]', wallet_name: "Citi Card", statement_day: 5 });
+    expect(await count("SELECT COUNT(*) AS n FROM accounts")).toBe(5); // only the two UOB cards needed new accounts
+    expect(await env.DB.prepare("SELECT card_id, channel, period_key FROM transactions WHERE id = 'old-tap'").first())
+      .toEqual({ card_id: dbs.id, channel: "contactless", period_key: "2026-12" }); // DBS statement day 20: 21 Nov – 20 Dec
+    expect(await env.DB.prepare("SELECT card_id, channel FROM transactions WHERE id = 'old-email'").first()).toEqual({ card_id: citi.id, channel: null });
+    expect(await count(`SELECT COUNT(*) AS n FROM period_summaries WHERE card_id = '${dbs.id}' AND bucket_key = '_card'`)).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM transactions WHERE needs_review = 1")).toBe(0);
+    await ensureCards(env.DB); // idempotent
+    expect(await count("SELECT COUNT(*) AS n FROM cards")).toBe(4);
+  });
+
+  it("taps and bank emails then land on those cards by Wallet name and last four", async () => {
+    await wallet({ card: "DBS  WW Card", merchant: "Kopi Corner", amount: "S$8.40", tapped_at: sgt("12:34") });
+    const dbs = (await card("dbs_ww"))!;
+    expect(await env.DB.prepare("SELECT card_id, account_id FROM transactions WHERE merchant_raw LIKE '%Kopi%' OR merchant LIKE '%Kopi%' ORDER BY created_at DESC LIMIT 1").first())
+      .toEqual({ card_id: dbs.id, account_id: "a-dbs" });
+    NOW = new Date("2026-12-03T04:45:00Z");
+    const out = await handleEmail(inbound(dbsAlert()), e, deps());
+    expect(out).toMatchObject({ cardId: dbs.id });
+  });
+
+  it("later edits in the old Settings screen reach the card (statement day re-keys its periods)", async () => {
+    await ensureCards(env.DB);
+    const res = await app().request("/api/accounts/a-dbs", json("PATCH", { last4: "4444", wallet_card_name: "DBS New", statement_day: 30 }), e);
+    expect(res.status).toBe(200);
+    expect(await card("dbs_ww")).toMatchObject({ last4: '["1111","4444"]', wallet_name: "DBS New", statement_day: 30 });
+    expect(await env.DB.prepare("SELECT period_key FROM transactions WHERE id = 'old-tap'").first()).toEqual({ period_key: "2026-12" });
+    await app().request("/api/accounts/a-dbs", json("PATCH", { statement_day: 25 }), e);
+    // 1 Dec is after the 25 Nov statement: still the period ending 25 Dec
+    expect(await env.DB.prepare("SELECT period_key FROM transactions WHERE id = 'old-tap'").first()).toEqual({ period_key: "2026-12" });
+    expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE id = 'a-dbs-debit'")).toBe(1);
+  });
+
+  it("matching is conservative: ambiguous or taken accounts are not taken over", () => {
+    const a = (id: string, name: string, bank: string, kind = "credit", wallet: string | null = null) => ({ id, name, kind, bank, last4: null, wallet_card_name: wallet, statement_day: null });
+    const ww = { card_key: "dbs_ww", display_name: "DBS Woman's World", bank: "dbs", wallet_name: "DBS WW" };
+    const vs = { card_key: "uob_vs", display_name: "UOB Visa Signature", bank: "uob", wallet_name: "UOB VS" };
+    expect(matchAccountForCard(ww, [a("1", "DBS Altitude", "DBS"), a("2", "DBS Live Fresh", "DBS")], new Set(), 1)).toBeNull();
+    expect(matchAccountForCard(ww, [a("1", "DBS card", "DBS")], new Set(), 1)?.id).toBe("1");
+    expect(matchAccountForCard(ww, [a("1", "DBS Altitude", "DBS", "credit", "DBS Altitude Visa")], new Set(), 1)).toBeNull(); // another DBS product
+    expect(matchAccountForCard(ww, [a("1", "DBS card", "DBS")], new Set(["1"]), 1)).toBeNull();
+    expect(matchAccountForCard(ww, [a("1", "Altitude", "DBS"), a("2", "Womans World", "DBS")], new Set(), 1)?.id).toBe("2");
+    expect(matchAccountForCard(ww, [a("1", "Anything", "OCBC", "credit", "dbs ww")], new Set(), 1)?.id).toBe("1");
+    const citi = { card_key: "citi_rewards", display_name: "Citi Rewards", bank: "citi", wallet_name: "Citi Rewards" };
+    expect(matchAccountForCard(ww, [a("1", "DBS Woman’s World Card", "DBS", "credit", "DBS Woman’s World Card")], new Set(), 1)?.id).toBe("1"); // curly apostrophe
+    expect(matchAccountForCard(citi, [a("1", "Citi Rewards World Mastercard", "Citibnk")], new Set(), 1)?.id).toBe("1"); // bank typo
+    expect(matchAccountForCard(vs, [a("1", "UOB card", "UOB")], new Set(), 2)).toBeNull(); // two UOB cards: which one is unclear
+    expect(matchAccountForCard(vs, [a("1", "UOB Visa Signature", "UOB")], new Set(), 2)?.id).toBe("1");
   });
 });
 
