@@ -1,0 +1,35 @@
+# Deploys Okanary to Cloudflare: tests, remote D1 migrations, then build + wrangler deploy.
+# Needs the repository secret CLOUDFLARE_API_TOKEN (Workers edit + D1 edit). See README "Deploying from GitHub".
+# Runs on pushes to the branch below and on demand (Actions -> Deploy -> Run workflow).
+name: Deploy
+
+on:
+  push:
+    branches: [feature/card-maximiser]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the token secret is set
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "Add the CLOUDFLARE_API_TOKEN repository secret first"; exit 1; }
+      - run: npm test
+      - name: Apply D1 migrations (remote)
+        run: npx wrangler d1 migrations apply okanary --remote
+      - name: Build and deploy
+        run: npm run deploy

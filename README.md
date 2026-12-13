@@ -61,6 +61,12 @@ npx wrangler secret put INGEST_TOKEN
 npm run deploy
 ```
 
+### Deploying from GitHub (no terminal needed)
+`.github/workflows/deploy.yml` runs the tests, applies D1 migrations remotely and deploys. It runs on pushes to the deploy
+branch named in the file, or on demand (**Actions -> Deploy -> Run workflow**). One-time setup: GitHub repo ->
+**Settings -> Secrets and variables -> Actions -> New repository secret**, name `CLOUDFLARE_API_TOKEN`, value a Cloudflare
+API token made from the "Edit Cloudflare Workers" template plus **Account -> D1 -> Edit**.
+
 ### Cloudflare Access (login) in front of the app
 Zero Trust dashboard -> **Access -> Applications -> Add an application -> Self-hosted**
 1. **App 1: the whole site.** Domain `spend.example.com`, path empty. Identity provider: **One-time PIN**. Policy: *Allow*, Include -> **Emails** -> your email. Session duration: 1 month (so the Home Screen app rarely re-asks).
