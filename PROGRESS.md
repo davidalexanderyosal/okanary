@@ -190,3 +190,8 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 - Pre-authorisation matching (7-day, same merchant) not implemented; a changed final amount shows as a second charge.
 - Card rules are as of 2026-12-07 from the sources in the config; banks change terms, so update the JSON and bump `as_of`.
 - The screen was checked in desktop Chromium with mocked data, not on the iPhone.
+
+## Card Maximiser deploy (2026-12-13)
+- Migration 0010 applied to the live D1 (restore point taken first); new version deployed by the GitHub Actions workflow (`.github/workflows/deploy.yml`, secret `CLOUDFLARE_API_TOKEN`).
+- Cloudflare Access switched on: one-time PIN login for the owner's email on the workers.dev app (1-month session), bypass for `/api/ingest/` (bearer token). Worker preview URLs disabled (`preview_urls: false`).
+- Still to do: buy the Okanary domain in Cloudflare, then Email Routing `txn@<domain>` → Worker, Gmail forwarding + filters, and move Access to the new hostname.

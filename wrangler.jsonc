@@ -4,6 +4,9 @@
   "main": "worker/src/index.ts",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Served on workers.dev behind Cloudflare Access (README). Preview URLs stay off: they would skip the Access app.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "web/dist",
     "binding": "ASSETS",
