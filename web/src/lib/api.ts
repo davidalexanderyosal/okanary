@@ -217,7 +217,57 @@ export class RefreshLimitedError extends Error {
   constructor(public retryAfterS: number) { super("refreshed a moment ago"); }
 }
 
+// ---- Card Maximiser (docs/card-maximiser-spec.md) ----
+export type CardBucketState = "below_min" | "earning" | "capped";
+export interface CardBucketView {
+  key: string; label: string; cap_group: string | null; spend_minor: number; eligible_minor: number; unverified_minor: number;
+  min_spend_minor: number | null; cap_minor: number | null; cap_used_minor: number; cap_room_minor: number | null;
+  min_met: boolean; cap_reached: boolean; state: CardBucketState; bonus_points: number; bonus_points_if_min_met: number; txn_count: number;
+  near_period_end_minor: number;
+}
+export interface CardTxnView {
+  id: string; occurred_at: string; amount_minor: number; currency: string; amount_sgd_minor: number; merchant: string | null; merchant_raw: string | null;
+  channel: string | null; channel_override: string | null; bucket_key: string | null; bucket_override: string | null; est_points: number | null;
+  amaze_fee_minor: number | null; is_refund: number; card_excluded: number | null; needs_review: number; review_reason: string | null; confirmed: number;
+  may_post_next_period: boolean; excluded: boolean; exclusion_reason: string | null; cap_only: boolean; amaze: boolean;
+}
+export interface CardView {
+  id: string; card_key: string; display_name: string; bank: string; network: string; last4: string[]; wallet_name: string | null;
+  statement_day: number | null; active: boolean; points_currency: string; miles_per_point: number; as_of: string;
+  period: { key: string; type: string; start: string; end: string; days_left: number };
+  totals: { base_points: number; bonus_points: number; est_points: number; est_miles: number; projected_points_if_min_met: number;
+    projected_miles_if_min_met: number; amaze_fees_minor: number; excluded_minor: number; ytd_miles: number };
+  points_expiry_month: string | null;
+  buckets: CardBucketView[];
+  transactions: CardTxnView[];
+}
+export type TapContext = "in_store" | "online" | "overseas";
+export interface TapPick { card_key: string; card_id: string; bucket_key: string; bucket_label: string; via?: string; cap_room_minor: number | null; display_name: string; wallet_name: string | null }
+export interface CardsResponse { as_of: string; sources: string[]; tap_next: Record<TapContext, TapPick | null>; review_count: number; cards: CardView[] }
+export interface CardReviewItem {
+  id: string; occurred_at: string; amount_minor: number; currency: string; amount_sgd_minor: number; merchant: string | null; merchant_raw: string | null;
+  card_id: string | null; card_name: string | null; card_hint: string | null; channel: string | null; bucket_key: string | null;
+  review_reason: string | null; reason_text: string; is_refund: number; period_key: string | null; period_override: string | null;
+}
+export interface CardReviewResponse {
+  items: CardReviewItem[];
+  unreadable: { id: string; source: string; bank: string | null; received_at: string; card_hint: string | null; parse_source: string | null }[];
+  cards: { id: string; display_name: string; buckets: { key: string; label: string }[] }[];
+}
+export type CardReviewAction =
+  | { action: "confirm" } | { action: "reassign"; card_id: string; remember_last4?: boolean } | { action: "bucket"; bucket_key: string | null }
+  | { action: "exclude"; excluded: boolean | null } | { action: "channel"; channel: string | null } | { action: "period"; period: string | null }
+  | { action: "refund"; is_refund: boolean };
+export interface CardPatch { last4?: string[]; wallet_name?: string | null; statement_day?: number | null; active?: boolean }
+
 export const api = {
+  cards: () => req<CardsResponse>("/api/cards"),
+  patchCard: (id: string, p: CardPatch) => req<{ ok: true }>(`/api/cards/${id}`, body("PATCH", p)),
+  recomputeCards: () => req<{ ok: true; periods: number }>("/api/cards/recompute", { method: "POST" }),
+  deleteCardData: (id: string, confirm: string) => req<{ ok: true; deleted_transactions: number }>(`/api/cards/${id}/delete-data`, body("POST", { confirm })),
+  cardReview: () => req<CardReviewResponse>("/api/cards/review"),
+  cardReviewAction: (id: string, a: CardReviewAction) => req<{ ok: true }>(`/api/cards/review/${id}`, body("POST", a)),
+  dismissCardEvent: (id: string) => req<{ ok: true }>(`/api/cards/review/events/${id}/dismiss`, { method: "POST" }),
   summary: (month: string) => req<Summary>(`/api/summary?month=${month}`),
   categories: () => req<CategoriesResponse>("/api/categories"),
   accounts: () => req<Account[]>("/api/accounts"),
