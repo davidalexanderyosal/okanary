@@ -12,6 +12,7 @@ import { meta } from "./routes/meta";
 import { networth } from "./routes/networth";
 import { plan } from "./routes/plan";
 import { review } from "./routes/review";
+import { cards } from "./routes/cards";
 import { setup } from "./routes/setup";
 import { subscriptions } from "./routes/subscriptions";
 import { transactions } from "./routes/transactions";
@@ -29,6 +30,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.route("/api/ingest", ingest);
   app.route("/api", meta);
   app.route("/api", review);
+  app.route("/api", cards);
   app.route("/api", budgets);
   app.route("/api", accuracy);
   app.route("/api", insights);

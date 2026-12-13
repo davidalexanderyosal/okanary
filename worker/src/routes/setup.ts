@@ -22,9 +22,17 @@ const hm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${
 setup.get("/setup", async (c) => {
   const [token, post] = await Promise.all([effectiveIngestToken(c.env.DB, c.env.INGEST_TOKEN), getSetting(c.env.DB, "push_post_purchase")]);
   const subs = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM push_subscriptions").first<{ n: number }>();
-  const last = await c.env.DB.prepare("SELECT received_at FROM raw_ingest WHERE source = 'applepay' ORDER BY received_at DESC LIMIT 1").first<{ received_at: string }>();
-  const mail = (await c.env.DB.prepare("SELECT source, MAX(received_at) AS t, SUM(parse_status = 'failed') AS failed FROM raw_ingest WHERE source LIKE 'email:%' GROUP BY source").all<{ source: string; t: string; failed: number }>()).results;
-  const emailStatus = Object.fromEntries(mail.map((m) => [m.source.slice(6), { last_at: m.t, failed: m.failed }]));
+  const last = await c.env.DB.prepare(
+    "SELECT MAX(t) AS received_at FROM (SELECT MAX(received_at) AS t FROM raw_ingest WHERE source = 'applepay' UNION ALL SELECT MAX(received_at) FROM raw_events WHERE source = 'wallet')",
+  ).first<{ received_at: string | null }>();
+  // receipts still live in raw_ingest; bank alerts in raw_events (hash + parsed fields only). "failed" = needed review with nothing parsed.
+  const mail = (await c.env.DB.prepare(
+    `SELECT src, MAX(t) AS t, SUM(failed) AS failed FROM (
+       SELECT substr(source, 7) AS src, received_at AS t, (parse_status = 'failed') AS failed FROM raw_ingest WHERE source LIKE 'email:%'
+       UNION ALL SELECT bank, received_at, (status = 'needs_review' AND transaction_id IS NULL) FROM raw_events WHERE source = 'email' AND bank IS NOT NULL
+     ) GROUP BY src`,
+  ).all<{ src: string; t: string; failed: number }>()).results;
+  const emailStatus = Object.fromEntries(mail.map((m) => [m.src, { last_at: m.t, failed: m.failed }]));
   const allowance = await loadAllowanceSettings(c.env.DB);
   const [nl, qs, qe] = await Promise.all([getSetting(c.env.DB, "nudge_daily_limit"), getSetting(c.env.DB, "quiet_start"), getSetting(c.env.DB, "quiet_end")]);
   const quiet = parseQuietHours(qs, qe);
@@ -34,7 +42,7 @@ setup.get("/setup", async (c) => {
     email: { forward_configured: !!c.env.FORWARD_TO, banks: emailStatus },
     alerts: { thresholds: parseThresholds(await getSetting(c.env.DB, "alert_thresholds")) },
     wants: { long_wait_threshold_minor: await loadLongWaitThreshold(c.env.DB) },
-    ingest_path: "/api/ingest/applepay",
+    ingest_path: "/api/ingest/wallet",
     token,
     last_applepay_at: last?.received_at ?? null,
     push: { configured: pushConfigured(c.env), public_key: c.env.VAPID_PUBLIC_KEY ?? null, subscriptions: subs?.n ?? 0, post_purchase: post !== "0", weekly_digest: (await getSetting(c.env.DB, "push_weekly_digest")) !== "0" },

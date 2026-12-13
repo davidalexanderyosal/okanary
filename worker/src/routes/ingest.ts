@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { parseShortcutAmount } from "@okanary/core";
+import { parseShortcutAmount, sgtLocalToUtc } from "@okanary/core";
 import { runAlertsInBackground } from "../alerts";
 import { captureTransaction, pushPurchaseNudge } from "../capture";
+import { cardForWalletName } from "../cards";
 import type { AppEnv } from "../env";
 import { getSetting } from "../settings";
 import { ulid } from "../util";
@@ -98,9 +99,11 @@ ingest.post("/applepay", async (c) => {
     if (!Number.isNaN(ms) && Math.abs(ms - now.getTime()) < 36 * 3600_000) occurred = new Date(ms).toISOString();
   }
 
+  const card = await cardForWalletName(c.env.DB, body.card);
   const res = await captureTransaction(c.env, deps, {
     source: "applepay", occurred_at: occurred, amount_minor: amt.amount_minor, currency: amt.currency,
-    merchant_raw: body.merchant, account_id: await matchAccount(c.env.DB, body.card), status: "pending", raw_id: rawId,
+    merchant_raw: body.merchant, account_id: card?.account_id ?? (await matchAccount(c.env.DB, body.card)), status: "pending", raw_id: rawId,
+    card_id: card?.id,
   });
 
   const t = res.txn;
@@ -113,4 +116,103 @@ ingest.post("/applepay", async (c) => {
   try { ctx = c.executionCtx; } catch { /* tests */ }
   await runAlertsInBackground(c.env, deps, ctx);
   return c.json({ id: t.id, status: t.status, category_id: t.category_id, category_source: t.category_source, merchant: t.merchant, merged: res.merged }, res.merged ? 200 : 201);
+});
+
+// ---- Card Maximiser: iOS Shortcuts Wallet trigger (docs/card-maximiser-spec.md, "Ingestion B") ----
+
+const MAX_WALLET_BODY = 4096;
+const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const p2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Shortcuts' "Current Date" arrives as ISO 8601 when the shortcut formats it (README), or in the phone's locale format
+ * ("13 Dec 2026 at 2:05 PM", "Dec 13, 2026 at 14:05"); the latter carry no zone and are read as SGT. Null if unreadable.
+ */
+export function parseTappedAt(s: string): string | null {
+  const t = s.trim();
+  if (!t) return null;
+  if (/^\d{4}-\d{2}-\d{2}T/.test(t)) { const ms = Date.parse(t); return Number.isNaN(ms) ? null : new Date(ms).toISOString(); }
+  const m = /^(?:(\d{1,2})\s+([A-Za-z]{3,9})|([A-Za-z]{3,9})\s+(\d{1,2}),?)\s+(\d{4})(?:,|\s+at)?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/.exec(t);
+  if (!m) return null;
+  const day = +(m[1] ?? m[4])!;
+  const month = MONTHS[(m[2] ?? m[3])!.slice(0, 3).toLowerCase()];
+  let hh = +m[6]!;
+  if (!month || day < 1 || day > 31 || hh > 23) return null;
+  if (m[8]) { const pm = m[8].toLowerCase() === "pm"; if (hh === 12) hh = pm ? 12 : 0; else if (pm) hh += 12; }
+  return sgtLocalToUtc(`${m[5]}-${p2(month)}-${p2(day)}`, `${p2(hh)}:${m[7]}`);
+}
+
+const walletSchema = z.object({
+  card: z.string().max(200).default(""),
+  merchant: z.string().max(300).default(""),
+  name: z.string().max(300).default(""),
+  amount: z.union([z.string().max(64), z.number()]).optional(),
+  tapped_at: z.string().max(100).optional(),
+});
+
+/**
+ * POST /api/ingest/wallet  {card, merchant, amount, name, tapped_at}
+ *
+ * Bearer auth + rate limit come from the middleware above. The event is recorded in raw_events (idempotent on
+ * card + amount + tapped_at) and the response goes out straight away; dedup, categorisation and the rules engine run in
+ * waitUntil. Blank merchant + zero amount (a known Shortcuts glitch) is stored as 'incomplete'; the email alert fills the gap.
+ */
+ingest.post("/wallet", async (c) => {
+  const deps = c.var.deps;
+  const db = c.env.DB;
+  const raw = await c.req.text();
+  if (raw.length > MAX_WALLET_BODY) return c.json({ error: "payload too large" }, 413);
+  let body: z.infer<typeof walletSchema>;
+  try { body = walletSchema.parse(JSON.parse(raw)); } catch { return c.json({ error: "invalid payload: expected JSON {card, merchant, amount, name, tapped_at}" }, 400); }
+
+  const now = deps.now();
+  const received = now.toISOString();
+  let tappedAt = received;
+  if (body.tapped_at) {
+    const t = parseTappedAt(body.tapped_at);
+    if (t && Math.abs(Date.parse(t) - now.getTime()) < 36 * 3600_000) tappedAt = t; // a wrong phone clock can't move it days away
+  }
+  const merchant = (body.merchant.trim() || body.name.trim()).slice(0, 300);
+  const amountText = body.amount === undefined ? "" : String(body.amount).trim();
+  if (/^[-−(]/.test(amountText)) return c.json({ error: "amount must be positive" }, 422);
+  const amt = amountText ? parseShortcutAmount(body.amount!) : null;
+  const zeroish = !amountText || /^[^\d]*[0.,\s]+[^\d]*$/.test(amountText); // "", "0", "0.0", "S$0.00"
+  if (!amt && !zeroish) return c.json({ error: "could not parse amount" }, 422);
+
+  const card = await cardForWalletName(db, body.card);
+  const cardKey = card?.id ?? `name:${body.card.trim().toLowerCase()}`;
+  const incomplete = !amt;
+  const dedupeKey = incomplete ? `wallet:incomplete:${cardKey}:${tappedAt}` : `wallet:${cardKey}:${amt!.currency}${amt!.amount_minor}:${tappedAt}`;
+  const eventId = ulid();
+  const ins = await db.prepare(
+    `INSERT OR IGNORE INTO raw_events (id, source, dedupe_key, card_id, card_hint, amount_minor, currency, merchant_raw, event_time, channel_hint, parse_source, status, received_at)
+     VALUES (?, 'wallet', ?,?,?,?,?,?,?, 'contactless', 'shortcut', ?, ?)`,
+  ).bind(eventId, dedupeKey, card?.id ?? null, body.card.trim() || null, amt?.amount_minor ?? null, amt?.currency ?? null, merchant || null, tappedAt,
+    incomplete ? "incomplete" : card ? "ok" : "needs_review", received).run();
+  if (!ins.meta.changes) {
+    const prev = await db.prepare("SELECT id, transaction_id FROM raw_events WHERE dedupe_key = ?").bind(dedupeKey).first<{ id: string; transaction_id: string | null }>();
+    return c.json({ ok: true, duplicate: true, event_id: prev?.id ?? null, transaction_id: prev?.transaction_id ?? null }, 200);
+  }
+  if (incomplete) return c.json({ ok: true, event_id: eventId, status: "incomplete", card_matched: !!card }, 200);
+
+  const work = (async () => {
+    const accountId = card?.account_id ?? (await matchAccount(db, body.card));
+    const res = await captureTransaction(c.env, deps, {
+      source: "applepay", occurred_at: tappedAt, amount_minor: amt!.amount_minor, currency: amt!.currency, merchant_raw: merchant,
+      account_id: accountId, status: "pending",
+      // a known non-miles card (legacy account) is fine; a card name nobody recognises goes to the review queue
+      card_id: card ? card.id : accountId ? undefined : null, raw_event_id: eventId,
+    });
+    if (!res.merged) await pushPurchaseNudge(c.env, deps, res.txn).catch(() => undefined);
+    return res;
+  })();
+  let ctx: { waitUntil(p: Promise<unknown>): void } | undefined;
+  try { ctx = c.executionCtx; } catch { /* tests: no execution context, run inline */ }
+  if (ctx) {
+    ctx.waitUntil(work.then(() => runAlertsInBackground(c.env, deps, ctx)).catch((e) => console.error("wallet capture failed", (e as Error).message)));
+    return c.json({ ok: true, event_id: eventId, status: "accepted", card_matched: !!card }, 200);
+  }
+  const res = await work;
+  await runAlertsInBackground(c.env, deps, undefined);
+  return c.json({ ok: true, event_id: eventId, status: "accepted", card_matched: !!card, transaction_id: res.txn.id, merged: res.merged }, 200);
 });
