@@ -69,7 +69,7 @@ API token made from the "Edit Cloudflare Workers" template plus **Account -> D1 
 
 ### Cloudflare Access (login) in front of the app
 Zero Trust dashboard -> **Access -> Applications -> Add an application -> Self-hosted**
-1. **App 1: the whole site.** Domain `spend.example.com`, path empty. Identity provider: **One-time PIN**. Policy: *Allow*, Include -> **Emails** -> your email. Session duration: 1 month (so the Home Screen app rarely re-asks).
+1. **App 1: the API (your data).** Domain `spend.example.com`, path `api`. The static PWA shell (public code, no data) stays outside Access so the installed Home Screen app can always load and update; when an API call is redirected to the Access login, the app opens `/api/auth/login`, which shows the sign-in page and returns to the app. Identity provider: **One-time PIN**. Policy: *Allow*, Include -> **Emails** -> your email. Session duration: 1 month (so the Home Screen app rarely re-asks).
 2. **App 2: the ingest endpoints.** Domain `spend.example.com`, path `/api/ingest/`. Policy: action **Bypass**, Include -> **Everyone**. The more specific path wins; `/api/ingest/wallet` (Card Maximiser) and the older `/api/ingest/applepay` are protected by the bearer token instead (Okanary Setup page / `INGEST_TOKEN`). Everything else, including `/api/cards*`, stays behind App 1.
 3. Optional hard rate limit: **Security -> WAF -> Rate limiting rules**, match URI path starts with `/api/ingest/`, e.g. 30 requests / 1 minute -> Block. (The Worker also has a soft per-isolate limit of 60/min.)
 4. The Email Worker is not an HTTP route, so Access doesn't apply to it: it accepts mail only from the sender allowlist below, with DKIM passing.

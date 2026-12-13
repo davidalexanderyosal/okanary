@@ -4,8 +4,24 @@ export type TxnRowData = Transaction & { group_id: string | null; group_counts_a
 export type Summary = MonthSummary & { reviewCount: number; budgets: BudgetRow[] };
 export interface CategoriesResponse { groups: CategoryGroup[]; categories: Category[]; usage: Record<string, number> }
 
+/**
+ * Cloudflare Access answers an API call without a valid session with a redirect to its sign-in page, which fetch can't
+ * follow (another origin). Send the whole window through /api/auth/login instead (not served from the service worker
+ * cache), which shows the sign-in page and then comes back here. At most once a minute, so a broken setup can't loop.
+ */
+export function signInAgain(): never {
+  const KEY = "okanary:signin-at";
+  const last = Number(sessionStorage.getItem(KEY) ?? 0);
+  if (Date.now() - last > 60_000) {
+    sessionStorage.setItem(KEY, String(Date.now()));
+    window.location.assign(`/api/auth/login?to=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`);
+  }
+  throw new Error("Sign-in needed: reopen the app and sign in with the emailed code");
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  const res = await fetch(path, { ...init, redirect: "manual", headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  if (res.type === "opaqueredirect" || res.status === 0) signInAgain(); // our API never redirects; Access does
   if (!res.ok) {
     let msg = res.statusText;
     try { msg = JSON.stringify((await res.json() as { error: unknown }).error); } catch { /* ignore */ }
@@ -330,7 +346,8 @@ export const api = {
   networth: () => req<NetworthResponse>("/api/networth"),
   networthHistory: (days: number) => req<NwHeadline[]>(`/api/networth/history?days=${days}`),
   refreshNetworth: async (): Promise<NwRefreshResult> => {
-    const res = await fetch("/api/networth/refresh", { method: "POST", headers: { "content-type": "application/json" } });
+    const res = await fetch("/api/networth/refresh", { method: "POST", redirect: "manual", headers: { "content-type": "application/json" } });
+    if (res.type === "opaqueredirect" || res.status === 0) signInAgain();
     if (res.status === 429) {
       const j = await res.json().catch(() => null) as { retry_after_s?: number } | null;
       throw new RefreshLimitedError(j?.retry_after_s ?? 300);

@@ -28,6 +28,12 @@ export function createApp(overrides: Partial<Deps> = {}) {
   // Cloudflare Access protects the app and /api/* (spec §5); no login is built here.
   // /api/ingest/applepay is the one path excluded from Access and guarded by the bearer token instead.
   app.route("/api/ingest", ingest);
+  // Cloudflare Access sign-in hop. The installed PWA serves its pages from the service worker cache, which never shows
+  // Access's login page; navigating here (an /api/ path, so not cached) goes through Access, then back into the app.
+  app.get("/api/auth/login", (c) => {
+    const to = c.req.query("to") ?? "/";
+    return c.redirect(/^\/(?!\/)[^\\]*$/.test(to) && !to.startsWith("/api/") ? to : "/", 302);
+  });
   app.route("/api", meta);
   app.route("/api", review);
   app.route("/api", cards);

@@ -193,5 +193,5 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 
 ## Card Maximiser deploy (2026-12-13)
 - Migration 0010 applied to the live D1 (restore point taken first); new version deployed by the GitHub Actions workflow (`.github/workflows/deploy.yml`, secret `CLOUDFLARE_API_TOKEN`).
-- Cloudflare Access switched on: one-time PIN login for the owner's email on the workers.dev app (1-month session), bypass for `/api/ingest/` (bearer token). Worker preview URLs disabled (`preview_urls: false`).
+- Cloudflare Access switched on: one-time PIN login for the owner's email on `/api` of the workers.dev app (1-month session; the static PWA shell is public so the installed app can load and update, and it hops through `/api/auth/login` to sign in), bypass for `/api/ingest/` (bearer token). Worker preview URLs disabled (`preview_urls: false`).
 - Still to do: buy the Okanary domain in Cloudflare, then Email Routing `txn@<domain>` → Worker, Gmail forwarding + filters, and move Access to the new hostname.
