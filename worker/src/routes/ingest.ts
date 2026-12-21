@@ -5,6 +5,7 @@ import { runAlertsInBackground } from "../alerts";
 import { captureTransaction, pushPurchaseNudge } from "../capture";
 import { sendPushToAll } from "../push";
 import { cardForWalletName } from "../cards";
+import { handleEmail } from "../email";
 import type { AppEnv } from "../env";
 import { getSetting } from "../settings";
 import { ulid } from "../util";
@@ -226,4 +227,26 @@ ingest.post("/wallet", async (c) => {
   const res = await work;
   await runAlertsInBackground(c.env, deps, undefined);
   return c.json({ ok: true, event_id: eventId, status: "accepted", card_matched: !!card, transaction_id: res.txn.id, merged: res.merged }, 200);
+});
+
+// ---- Bank alerts from Gmail (owner's Apps Script, see web/src/lib/gmailScript.ts and DECISIONS D-91) ----
+const MAX_GMAIL_BODY = 2 * 1024 * 1024;
+
+/**
+ * POST /api/ingest/gmail  body: the raw RFC 822 message (Apps Script GmailMessage.getRawContent()).
+ * Bearer auth + rate limit come from the middleware above. Goes through the same handler as Email Routing, but only
+ * Google's own (topmost) Authentication-Results header is trusted. Idempotent: re-sending a message is a no-op.
+ * Always 200 with the outcome once the message was read, so the script marks it done; 400/413 for a bad body.
+ */
+ingest.post("/gmail", async (c) => {
+  const raw = await c.req.arrayBuffer();
+  if (raw.byteLength === 0) return c.json({ error: "empty body: expected the raw email" }, 400);
+  if (raw.byteLength > MAX_GMAIL_BODY) return c.json({ error: "payload too large" }, 413);
+  let ctx: { waitUntil(p: Promise<unknown>): void } | undefined;
+  try { ctx = c.executionCtx; } catch { /* tests */ }
+  const outcome = await handleEmail(
+    { raw: new Response(raw).body!, rawSize: raw.byteLength, forward: async () => undefined },
+    c.env, c.var.deps, ctx, { via: "gmail" },
+  );
+  return c.json({ ok: true, outcome }, 200);
 });

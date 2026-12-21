@@ -56,7 +56,26 @@ async function matchAccountByLast4(db: D1Database, last4: string | null, bank: s
  * Gmail's forwarding confirmation is passed through to the owner. Anything else that isn't a known receipt is dropped.
  * Unexpected errors forward the mail to the owner so nothing is silently lost.
  */
-export async function handleEmail(message: InboundEmail, env: Env, deps: Deps, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<EmailOutcome> {
+export interface EmailSource {
+  /**
+   * "routing" (default): Cloudflare Email Routing; any Authentication-Results header from Cloudflare may carry the DKIM pass.
+   * "gmail": raw message sent by the owner's Apps Script (POST /api/ingest/gmail, bearer token). Only the TOPMOST
+   * Authentication-Results header counts, and only when Google wrote it (authserv-id mx.google.com): headers lower down
+   * were written by the sender and could be forged. Nothing is forwarded (the mail is already in Gmail).
+   */
+  via?: "routing" | "gmail";
+}
+
+/** The Authentication-Results values to trust for this source (see EmailSource). */
+export function trustedAuthResults(headers: { key: string; value: string }[], via: EmailSource["via"]): string[] {
+  const all = headers.filter((h) => h.key.toLowerCase() === "authentication-results").map((h) => h.value);
+  if (via !== "gmail") return all;
+  const top = all[0]?.trim() ?? "";
+  return /^mx\.google\.com\s*;/i.test(top) ? [top] : [];
+}
+
+export async function handleEmail(message: InboundEmail, env: Env, deps: Deps, ctx?: { waitUntil(p: Promise<unknown>): void }, source: EmailSource = {}): Promise<EmailOutcome> {
+  const forwardOrSkip = (m: InboundEmail) => (source.via === "gmail" ? Promise.resolve() : forwardToOwner(env, m));
   try {
     if (message.rawSize > MAX_BYTES) return { action: "dropped", reason: "too-large" };
     const buf = await new Response(message.raw).arrayBuffer();
@@ -65,6 +84,7 @@ export async function handleEmail(message: InboundEmail, env: Env, deps: Deps, c
     const fromDomain = fromAddr.split("@")[1] ?? "";
 
     if (fromAddr === GMAIL_FORWARDING_SENDER) {
+      if (source.via === "gmail") return { action: "dropped", reason: "not-allowlisted" };
       await forwardToOwner(env, message);
       return { action: "forwarded", reason: "gmail-verification" };
     }
@@ -73,7 +93,7 @@ export async function handleEmail(message: InboundEmail, env: Env, deps: Deps, c
     const receiptKind: ReceiptKind | null = bank ? null : receiptKindForSender(fromAddr);
     if (!bank && !receiptKind) return { action: "dropped", reason: "not-allowlisted" };
 
-    const auth = (mail.headers ?? []).filter((h) => h.key.toLowerCase() === "authentication-results").map((h) => h.value);
+    const auth = trustedAuthResults(mail.headers ?? [], source.via);
     if (!dkimPass(auth, fromDomain)) return { action: "dropped", reason: "untrusted" };
 
     const receivedAt = deps.now().toISOString();
@@ -98,7 +118,7 @@ export async function handleEmail(message: InboundEmail, env: Env, deps: Deps, c
     return await handleBankAlert(env, deps, { bank, buf, mail, receivedAt, sentAt, rawText }, ctx);
   } catch (err) {
     console.error("email handler error", err instanceof Error ? err.message : String(err)); // message only: never bodies/headers
-    await forwardToOwner(env, message);
+    await forwardOrSkip(message);
     return { action: "forwarded", reason: "error" };
   }
 }
