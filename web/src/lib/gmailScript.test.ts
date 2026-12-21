@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGmailScript } from "./gmailScript";
+import { buildGmailScript, GMAIL_SCRIPT_MANIFEST } from "./gmailScript";
 
 describe("Gmail Apps Script", () => {
   it("is valid JavaScript with this server's address and token filled in (quotes escaped)", () => {
@@ -27,5 +27,12 @@ describe("Gmail Apps Script", () => {
     expect(run(...Object.values(env))).toBe("Sent 0 alert(s).");
     expect(triggers).toEqual(["sendAlerts"]);
     expect(posted).toEqual([{ url: "https://o.example/api/ingest/gmail", auth: "Bearer T" }]);
+  });
+  it("no-secret variant signs in with Google and stores no token", () => {
+    const js = buildGmailScript("https://o.example", null);
+    expect(() => new Function(js)).not.toThrow();
+    expect(js).toContain('Authorization: "Bearer " + ScriptApp.getIdentityToken()');
+    expect(js).not.toContain("OKANARY_TOKEN");
+    expect(JSON.parse(GMAIL_SCRIPT_MANIFEST).oauthScopes).toContain("openid");
   });
 });

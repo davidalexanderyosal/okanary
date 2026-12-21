@@ -7,7 +7,8 @@ import { sendPushToAll } from "../push";
 import { cardForWalletName } from "../cards";
 import { handleEmail } from "../email";
 import type { AppEnv } from "../env";
-import { getSetting } from "../settings";
+import { getSetting, setSetting } from "../settings";
+import { looksLikeJwt, verifyGoogleIdToken } from "../google-id";
 import { ulid } from "../util";
 
 export const ingest = new Hono<AppEnv>();
@@ -38,7 +39,33 @@ function rateLimited(now: number): boolean {
   return false;
 }
 
+/**
+ * The Gmail intake also accepts the owner's Apps Script without a shared secret (D-92): a Google ID token
+ * (ScriptApp.getIdentityToken()) for the email in setting gmail_owner_email, issued to the audience in setting
+ * gmail_script_aud. A valid token for the owner with an audience not approved yet is refused, and its audience is
+ * kept in gmail_script_aud_seen so the owner (or Claude, with their go-ahead) can approve that one script.
+ */
+async function googleScriptAllowed(c: { env: AppEnv["Bindings"]; var: AppEnv["Variables"] }, bearer: string): Promise<"ok" | "unapproved" | "no"> {
+  if (!looksLikeJwt(bearer)) return "no";
+  const owner = (await getSetting(c.env.DB, "gmail_owner_email"))?.trim().toLowerCase();
+  if (!owner) return "no";
+  const claims = await verifyGoogleIdToken(bearer, c.var.deps).catch(() => null);
+  if (!claims || claims.email !== owner) return "no";
+  const aud = await getSetting(c.env.DB, "gmail_script_aud");
+  if (aud && aud === claims.aud) return "ok";
+  await setSetting(c.env.DB, "gmail_script_aud_seen", claims.aud);
+  return "unapproved";
+}
+
 ingest.use("*", async (c, next) => {
+  const bearer = /^Bearer\s+(.+)$/i.exec(c.req.header("authorization") ?? "")?.[1]?.trim() ?? "";
+  if (c.req.path.endsWith("/gmail") && looksLikeJwt(bearer)) {
+    const g = await googleScriptAllowed(c, bearer);
+    if (g === "unapproved") return c.json({ error: "this Google script isn't approved in Okanary yet" }, 403);
+    if (g === "no") return c.json({ error: "unauthorized" }, 401);
+    if (rateLimited(c.var.deps.now().getTime())) return c.json({ error: "rate limited" }, 429);
+    return next();
+  }
   const token = await effectiveIngestToken(c.env.DB, c.env.INGEST_TOKEN);
   if (!token) return c.json({ error: "ingest not configured" }, 503);
   const m = /^Bearer\s+(.+)$/i.exec(c.req.header("authorization") ?? "");
