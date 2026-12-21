@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { buildGmailScript } from "../lib/gmailScript";
 import { invalidateAll, useResource } from "../lib/data";
 import { disablePush, enablePush, pushState, type PushState } from "../lib/push";
 import { useToast } from "../components/Toast";
@@ -89,7 +90,20 @@ export function Setup() {
 
       <section className="mt-4 rounded-3xl bg-card p-4 shadow-sm">
         <h2 className="pb-2 text-sm font-semibold text-muted">Bank alert emails</h2>
-        {(["dbs", "citi"] as const).map((b) => {
+        <div className="mb-3 rounded-2xl bg-bg p-3 text-sm">
+          <p className="font-medium">Send alerts from Gmail (no domain needed)</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
+            <li>Tap <b>Copy script</b>. It already holds this app's address and token.</li>
+            <li>Open <a className="text-accent underline" href="https://script.google.com/home/projects/create" target="_blank" rel="noreferrer">script.google.com</a> signed in to the Gmail that gets your bank alerts (a laptop is easiest).</li>
+            <li>Replace everything in the editor with the script, pick <b>setup</b> in the menu at the top and press <b>Run</b>.</li>
+            <li>Approve Google's permission screen (it may say the app isn't verified: Advanced → Go to project). Done: it runs every minute.</li>
+          </ol>
+          {s?.token
+            ? <button className="tap mt-2 rounded-xl bg-accent px-4 font-semibold text-accent-fg" onClick={() => void navigator.clipboard.writeText(buildGmailScript(window.location.origin, s.token!)).then(() => toast({ msg: "Script copied" }))}>Copy script</button>
+            : <p className="mt-2 text-xs text-muted">Generate a token above first.</p>}
+          <p className="mt-2 text-xs text-muted">Rotating the token stops the script; copy and paste it again after a rotation.</p>
+        </div>
+        {(["uob", "dbs", "citi"] as const).map((b) => {
           const st = s?.email.banks[b];
           return (
             <p key={b} className="flex justify-between py-1 text-sm">

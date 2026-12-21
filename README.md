@@ -77,6 +77,8 @@ Zero Trust dashboard -> **Access -> Applications -> Add an application -> Self-h
 Nothing in this repo changes Access or account settings; do the steps above in the dashboard.
 
 ### Email capture (bank alerts and receipts)
+**Easiest: Gmail Apps Script (no domain needed, D-91).** Okanary → Settings → Auto-capture → Bank alert emails → **Copy script**, paste it into a new project at script.google.com, run `setup` once and approve. It sends alerts from the allow-listed bank senders to `POST /api/ingest/gmail` every minute (covered by the `/api/ingest/` Access bypass). Use the Email Routing steps below only if your domain is on Cloudflare.
+
 1. Dashboard -> your domain -> **Email -> Email Routing -> Enable** (this replaces the domain's MX records, so use a domain or subdomain that doesn't receive mail elsewhere).
 2. **Destination addresses** -> add your Gmail and click the verification link. Use that address for `FORWARD_TO`.
 3. **Routing rules -> Custom address** `txn@example.com` -> **Send to a Worker** -> `okanary`.

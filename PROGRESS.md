@@ -179,7 +179,7 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 ## Needs David (Card Maximiser)
 - **Wallet:** rename each card (e.g. `UOB VS`, `UOB PV`, `DBS WW`, `Citi RW`) and create the Wallet automation (README → Card Maximiser → iOS Shortcuts).
 - **Card settings in the app:** last four digits, Wallet name and statement day (DBS WW, Citi Rewards) for each card.
-- **Email:** Email Routing address `txn@<domain>` → Worker; Gmail forwarding address + filters for `ibanking.alert@dbs.com`, `alerts@citibank.com.sg`, `unialerts@uobgroup.com`.
+- **Email:** easiest is the Gmail Apps Script (Setup page → Copy script, run `setup`, D-91); or Email Routing `txn@<domain>` → Worker + Gmail forwarding/filters if the domain is on Cloudflare.
 - **Ingest token:** `npx wrangler secret put INGEST_TOKEN` (or generate on the Setup page) and put it in the Shortcut; add the Access bypass for `/api/ingest/`.
 - **Bank alert thresholds:** set each bank's card alert threshold to S$0.01 (or the lowest allowed) so every charge sends an email.
 - **UOB:** set card transaction alerts to Email with the lowest threshold (UOB PIB → Manage alerts), then forward one real per-transaction alert to confirm the parser (D-90).

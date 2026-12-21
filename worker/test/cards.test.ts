@@ -200,6 +200,44 @@ describe("POST /api/ingest/wallet", () => {
       .toEqual({ amount_minor: 1280, currency: "JPY", card_id: id, channel: "contactless", occurred_at: "2026-12-03T04:33:00.000Z" });
     expect(((await (await app().request("/api/review", {}, e)).json()) as { no_amount: unknown[] }).no_amount).toHaveLength(0);
   });
+  describe("bank alerts from Gmail (Apps Script -> POST /api/ingest/gmail)", () => {
+    const gmailRaw = (topAuth: string, extraAuth = "", msgId = "gmail-uob-1") => [
+      "Delivered-To: cardholder@example.com",
+      "Received: by 2002:a05:0000:0000 with SMTP id x; Thu, 3 Dec 2026 04:33:41 -0800 (PST)",
+      "ARC-Authentication-Results: i=1; mx.google.com; dkim=pass header.i=@uobgroup.com",
+      `Authentication-Results: ${topAuth}`,
+      ...(extraAuth ? [`Authentication-Results: ${extraAuth}`] : []),
+      "Date: Thu, 03 Dec 2026 04:33:40 +0000", "From: unialerts@uobgroup.com", "To: cardholder@example.com",
+      `Message-ID: <${msgId}@uobgroup.com>`, "Subject: UOB - Transaction Alert", "Content-Type: text/plain; charset=UTF-8", "",
+      "A transaction of JPY 1,280.00 was made with your UOB Card ending 4444 on 03/12/26 at LAWSON SAPPORO KITA 3. If unauthorised, call 24/7 Fraud Hotline now", "",
+    ].join("\r\n");
+    const GOOGLE_PASS = "mx.google.com; dkim=pass header.i=@uobgroup.com header.s=s1 header.b=AAAA; spf=pass smtp.mailfrom=unialerts@uobgroup.com; dmarc=pass (p=REJECT) header.from=uobgroup.com";
+    const post = (raw: string, token = TOKEN) =>
+      app().request("/api/ingest/gmail", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "message/rfc822" }, body: raw }, e);
+
+    it("needs the ingest token", async () => {
+      expect((await post(gmailRaw(GOOGLE_PASS), "wrong")).status).toBe(401);
+    });
+    it("Google's DKIM pass + the UOB alert completes the yen tap; a resend is a duplicate", async () => {
+      const id = await cardId("uob_vs");
+      await app().request(`/api/cards/${id}`, json("PATCH", { last4: ["4444"], wallet_name: "UOB Visa Signature" }), e);
+      await wallet({ card: "UOB Visa Signature", merchant: "Lawson", amount: "0", tapped_at: sgt("12:33") });
+      const r = await post(gmailRaw(GOOGLE_PASS));
+      expect(r.status).toBe(200);
+      expect(await r.json()).toMatchObject({ ok: true, outcome: { action: "captured" } });
+      expect(await env.DB.prepare("SELECT amount_minor, currency, card_id, channel FROM transactions").first()).toEqual({ amount_minor: 1280, currency: "JPY", card_id: id, channel: "contactless" });
+      expect(await (await post(gmailRaw(GOOGLE_PASS))).json()).toMatchObject({ outcome: { action: "duplicate" } });
+      expect(await count("SELECT COUNT(*) AS n FROM transactions")).toBe(1);
+    });
+    it("only Google's topmost verdict counts: a forged pass lower down, or a non-Google top header, is dropped", async () => {
+      await cardId("uob_vs");
+      const forged = await post(gmailRaw("mx.google.com; dkim=fail header.i=@uobgroup.com; dmarc=fail header.from=uobgroup.com", GOOGLE_PASS, "forged-1"));
+      expect(await forged.json()).toMatchObject({ outcome: { action: "dropped", reason: "untrusted" } });
+      const notGoogle = await post(gmailRaw("mx.cloudflare.net; dkim=pass header.d=uobgroup.com", "", "forged-2"));
+      expect(await notGoogle.json()).toMatchObject({ outcome: { action: "dropped", reason: "untrusted" } });
+      expect(await count("SELECT COUNT(*) AS n FROM transactions")).toBe(0);
+    });
+  });
   it("a no-amount tap can be dismissed", async () => {
     await cardId("uob_vs");
     await wallet({ card: "Something", merchant: "Vending Machine", amount: "0" });
