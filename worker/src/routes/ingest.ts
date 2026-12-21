@@ -3,6 +3,7 @@ import { z } from "zod";
 import { parseShortcutAmount, sgtLocalToUtc } from "@okanary/core";
 import { runAlertsInBackground } from "../alerts";
 import { captureTransaction, pushPurchaseNudge } from "../capture";
+import { sendPushToAll } from "../push";
 import { cardForWalletName } from "../cards";
 import type { AppEnv } from "../env";
 import { getSetting } from "../settings";
@@ -193,7 +194,17 @@ ingest.post("/wallet", async (c) => {
     const prev = await db.prepare("SELECT id, transaction_id FROM raw_events WHERE dedupe_key = ?").bind(dedupeKey).first<{ id: string; transaction_id: string | null }>();
     return c.json({ ok: true, duplicate: true, event_id: prev?.id ?? null, transaction_id: prev?.transaction_id ?? null }, 200);
   }
-  if (incomplete) return c.json({ ok: true, event_id: eventId, status: "incomplete", card_matched: !!card }, 200);
+  if (incomplete) {
+    // A tap with a merchant but no amount is the foreign-currency case (Wallet sends 0 for yen etc.): no bank email will
+    // fill it in reliably, so ask for the amount now, while the receipt is in hand. Blank-merchant glitches stay quiet.
+    if (merchant && (await getSetting(db, "push_post_purchase")) !== "0") {
+      const push = sendPushToAll(c.env, deps, {
+        title: "Okanary", body: `Tap at ${merchant}${card ? ` (${card.display_name})` : ""} came without an amount. Add it?`, url: "/review", tag: `amount-${eventId}`,
+      }).catch(() => undefined);
+      try { c.executionCtx.waitUntil(push); } catch { await push; }
+    }
+    return c.json({ ok: true, event_id: eventId, status: "incomplete", card_matched: !!card }, 200);
+  }
 
   const work = (async () => {
     const accountId = card?.account_id ?? (await matchAccount(db, body.card));

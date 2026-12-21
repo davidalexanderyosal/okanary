@@ -21,6 +21,16 @@ export const REVIEW_WHERE = `t.status != 'void' AND t.is_excluded = 0 AND (t.sta
  */
 export const RAW_REVIEW_WHERE = `((parse_status = 'failed' AND transaction_id IS NULL) OR (parse_status = 'review' AND source = 'email:receipt'))`;
 
+/**
+ * Wallet taps that arrived without an amount (Shortcuts sends 0 or nothing: foreign-currency taps, e.g. yen in Japan, and a
+ * known glitch) and that no bank email has completed. They wait in the Review inbox for the owner to type the amount.
+ * A tap that carries a merchant shows at once; a fully blank one waits 20 minutes, since a bank email usually fills those in.
+ */
+export function missingAmountWhere(now: Date): string {
+  const cutoff = new Date(now.getTime() - 20 * 60_000).toISOString(); // generated here, never user input
+  return `source = 'wallet' AND status = 'incomplete' AND transaction_id IS NULL AND (merchant_raw IS NOT NULL OR received_at < '${cutoff}')`;
+}
+
 /** Rows covering [start of previous month, end of month): all that summarizeMonth needs. */
 export async function loadSummaryRows(db: D1Database, month: string): Promise<SummaryRow[]> {
   const start = monthRangeUtc(addMonths(month, -1)).start;
@@ -47,8 +57,9 @@ export async function monthSummary(db: D1Database, month: string, now: Date = ne
   const rc = await db.prepare(`SELECT COUNT(*) AS n FROM transactions t WHERE ${REVIEW_WHERE}`).first<{ n: number }>();
   const failed = await db.prepare(`SELECT COUNT(*) AS n FROM raw_ingest WHERE ${RAW_REVIEW_WHERE}`).first<{ n: number }>();
   const dups = await db.prepare(`SELECT COUNT(*) AS n FROM duplicate_candidates WHERE resolved = 0`).first<{ n: number }>();
+  const noAmount = await db.prepare(`SELECT COUNT(*) AS n FROM raw_events WHERE ${missingAmountWhere(now)}`).first<{ n: number }>();
   const budgets = resolveBudgets((await db.prepare("SELECT scope, ref_id, monthly_amount_sgd_minor, effective_from FROM budgets").all<BudgetRow>()).results, month);
-  return { ...summary, reviewCount: (rc?.n ?? 0) + (failed?.n ?? 0) + (dups?.n ?? 0), budgets };
+  return { ...summary, reviewCount: (rc?.n ?? 0) + (failed?.n ?? 0) + (dups?.n ?? 0) + (noAmount?.n ?? 0), budgets };
 }
 
 export async function loadBudgetRows(db: D1Database): Promise<BudgetRow[]> {
