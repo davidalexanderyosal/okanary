@@ -76,9 +76,25 @@ describe("Citi parser (real template, anonymised fixtures)", () => {
   });
 });
 
-describe("UOB parser (TODO: no sample yet)", () => {
-  it("is a stub that returns null, so UOB alerts go to the AI fallback and review", () => {
-    expect(parseAlert("uob", { text: "anything" }, "2026-12-01T00:00:00Z")).toBeNull();
+describe("UOB parser (real first-transaction alert; per-transaction wording UNVERIFIED, D-90)", () => {
+  const sample = atob(env.BANK_FIXTURES["uob/first-transaction"]!).split("\n\n").slice(1).join("\n\n");
+  it("reads the real first-transaction alert; same SGT day -> the email's send time", () => {
+    expect(parseAlert("uob", { text: sample }, "2026-12-19T11:54:22Z")).toEqual({
+      amount_minor: 75, currency: "SGD", merchant: "SAMPLE JEWEL", card_last4: "4444", occurred_at: "2026-12-19T11:54:22.000Z", channel_hint: null, country: null,
+    });
+  });
+  it("reads the per-transaction wording, foreign currency and thousands", () => {
+    const t = "A transaction of JPY 1,280.00 was made with your UOB Card ending 4444 on 20/12/26 at LAWSON SAPPORO KITA 3. If unauthorised, call 24/7 Fraud Hotline now";
+    expect(parseAlert("uob", { text: t }, "2026-12-20T01:23:30Z")).toMatchObject({ amount_minor: 1280, currency: "JPY", merchant: "LAWSON SAPPORO KITA 3", card_last4: "4444", occurred_at: "2026-12-20T01:23:30.000Z" });
+  });
+  it("an alert about an earlier day gets noon SGT of that day", () => {
+    const t = "A transaction of SGD 12.50 was made with your UOB Card ending 4444 on 18/12/26 at SHOP. If unauthorised, call 24/7 Fraud Hotline now";
+    expect(parseAlert("uob", { text: t }, "2026-12-20T01:00:00Z")!.occurred_at).toBe("2026-12-18T04:00:00.000Z");
+  });
+  it("anything else returns null (AI fallback / review)", () => {
+    expect(parseAlert("uob", { text: "Your UOB card ending with 4444 has been added to your Apple Pay at 1:39PM SGT, 18 Dec 2026." }, "2026-12-01T00:00:00Z")).toBeNull();
+    expect(NON_TRANSACTION_SUBJECT.test("UOB-Card Wallet Provision")).toBe(true);
+    expect(NON_TRANSACTION_SUBJECT.test("UOB - First transaction made on your card")).toBe(false);
   });
 });
 

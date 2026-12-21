@@ -184,6 +184,22 @@ describe("POST /api/ingest/wallet", () => {
     expect(await (await app().request(`/api/wallet-events/${r1.no_amount[0]!.id}/amount`, json("POST", { amount: "1280", currency: "JPY" }), e)).status).toBe(404);
     expect(((await (await app().request("/api/review", {}, e)).json()) as { no_amount: unknown[] }).no_amount).toHaveLength(0);
   });
+  it("a yen tap with no amount is completed by the UOB alert email (no typing needed)", async () => {
+    const id = await cardId("uob_vs");
+    await app().request(`/api/cards/${id}`, json("PATCH", { last4: ["4444"], wallet_name: "UOB Visa Signature" }), e);
+    expect(await (await wallet({ card: "UOB Visa Signature", merchant: "Lawson", amount: "¥0", tapped_at: sgt("12:33") })).json()).toMatchObject({ status: "incomplete" });
+    const mail = [
+      "Authentication-Results: mx.cloudflare.net; dkim=pass header.d=uobgroup.com header.s=fixtureselector header.b=AAAAAAAA; spf=pass smtp.mailfrom=uobgroup.com; dmarc=pass header.from=uobgroup.com",
+      "Date: Thu, 03 Dec 2026 04:33:40 +0000", "From: unialerts@uobgroup.com", "To: CARDHOLDER@EXAMPLE.COM",
+      "Message-ID: <fixture-uob-jpy@uobgroup.com>", "Subject: UOB - Transaction Alert", "Content-Type: text/plain; charset=UTF-8", "",
+      "A transaction of JPY 1,280.00 was made with your UOB Card ending 4444 on 03/12/26 at LAWSON SAPPORO KITA 3. If unauthorised, call 24/7 Fraud Hotline now", "",
+    ].join("\r\n");
+    await handleEmail(inbound(mail), e, deps());
+    expect(await count("SELECT COUNT(*) AS n FROM transactions")).toBe(1);
+    expect(await env.DB.prepare("SELECT amount_minor, currency, card_id, channel, occurred_at FROM transactions").first())
+      .toEqual({ amount_minor: 1280, currency: "JPY", card_id: id, channel: "contactless", occurred_at: "2026-12-03T04:33:00.000Z" });
+    expect(((await (await app().request("/api/review", {}, e)).json()) as { no_amount: unknown[] }).no_amount).toHaveLength(0);
+  });
   it("a no-amount tap can be dismissed", async () => {
     await cardId("uob_vs");
     await wallet({ card: "Something", merchant: "Vending Machine", amount: "0" });

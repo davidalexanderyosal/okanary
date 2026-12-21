@@ -37,7 +37,7 @@ export function bankForSender(address: string, extraSenders?: string, extraDomai
 }
 
 /** Mail from an allow-listed bank sender that is not a purchase alert (statements, payments received, transfers...). */
-export const NON_TRANSACTION_SUBJECT = /(payment received|statement|e-?documents?|transfer|bill payment|fee waiver|one[- ]time password|\bOTP\b|log ?in|password|profile|promotion|newsletter)/i;
+export const NON_TRANSACTION_SUBJECT = /(payment received|statement|e-?documents?|transfer|bill payment|fee waiver|one[- ]time password|\bOTP\b|log ?in|password|profile|promotion|newsletter|wallet provision)/i;
 
 const aligned = (a: string, b: string) => a === b || a.endsWith("." + b) || b.endsWith("." + a);
 

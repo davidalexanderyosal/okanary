@@ -1,6 +1,13 @@
-# UOB: no samples yet
+# UOB alert samples
 
-TODO: no UOB transaction alert (`unialerts@uobgroup.com`) has been received yet, so there is no template
-and the UOB parser is a stub (`worker/src/parsers/uob.ts`) that returns null. UOB alerts therefore go to the
-Workers AI fallback and land in the review queue. When the first UOB alert arrives, add an anonymised copy
-here (see ../README.md) and write the template parser against it. Don't invent the format.
+Sender `unialerts@uobgroup.com`, plain-text body, one sentence per alert. Anonymised per ../README.md
+(card ending `4444`, merchant made up; wording, spacing and the "SGD .75" amount format kept).
+
+| File | Real? | Notes |
+|---|---|---|
+| `first-transaction.txt` | yes (Dec 2026 alert, text part only) | "UOB - First transaction made on your card". The body text as Gmail shows it; the raw MIME was not available. |
+
+Not seen yet: the ordinary per-transaction alert (purchases at or above the threshold set in UOB PIB > Manage alerts).
+The parser assumes the same sentence starting "A transaction of" (UOB's SMS wording): UNVERIFIED (D-90). When one
+arrives, add it here and check the parser against it. Non-purchase UOB mail ("UOB-Card Wallet Provision") is skipped
+by subject.

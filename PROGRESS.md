@@ -168,7 +168,7 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 
 ## Milestone 3 — Email Worker, parsers, dedup: DONE
 - Exact sender allowlist, DKIM required, Gmail forwarding confirmation passed through, postal-mime parsing, PAN masking, SHA-256 idempotency, no raw email stored, non-transaction mail ignored.
-- DBS and Citi parsers built on anonymised real templates (`tests/fixtures/dbs`, `tests/fixtures/citi`); UOB stubbed (TODO, no sample). Workers AI fallback → review.
+- DBS and Citi parsers built on anonymised real templates (`tests/fixtures/dbs`, `tests/fixtures/citi`); UOB parser built on a real first-transaction alert (per-transaction wording UNVERIFIED, D-90). Workers AI fallback → review.
 - Dedup/merge per spec with the four spec tests (+ no-match case).
 
 ## Milestone 4 — Card Maximiser screen: DONE
@@ -182,7 +182,7 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 - **Email:** Email Routing address `txn@<domain>` → Worker; Gmail forwarding address + filters for `ibanking.alert@dbs.com`, `alerts@citibank.com.sg`, `unialerts@uobgroup.com`.
 - **Ingest token:** `npx wrangler secret put INGEST_TOKEN` (or generate on the Setup page) and put it in the Shortcut; add the Access bypass for `/api/ingest/`.
 - **Bank alert thresholds:** set each bank's card alert threshold to S$0.01 (or the lowest allowed) so every charge sends an email.
-- **UOB:** forward one real UOB transaction alert so the parser can be built (until then UOB alerts go via the AI fallback to review).
+- **UOB:** set card transaction alerts to Email with the lowest threshold (UOB PIB → Manage alerts), then forward one real per-transaction alert to confirm the parser (D-90).
 - Apply migration 0010 remotely and deploy when ready (`npm run db:migrate:remote`, `npm run deploy`).
 
 ## Known limitations (Card Maximiser)
