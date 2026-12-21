@@ -10,6 +10,7 @@
     "dev": "npm run build -w web && wrangler dev -c wrangler.dev.jsonc",
     "vapid": "node scripts/gen-vapid.mjs",
     "db:migrate:local": "wrangler d1 migrations apply okanary --local -c wrangler.dev.jsonc",
+    "db:seed:cards:local": "wrangler d1 execute okanary --local -c wrangler.dev.jsonc --file worker/seed/card-sample-month.sql",
     "db:migrate:remote": "wrangler d1 migrations apply okanary --remote",
     "deploy": "npm run build && wrangler deploy"
   },

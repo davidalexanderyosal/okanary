@@ -4,6 +4,7 @@ import { currentMonthSgt } from "../month";
 import type { AppEnv } from "../env";
 import { monthSummary } from "../db";
 import { nowIso, ulid } from "../util";
+import { rekeyCard, syncCardFromAccount, type AccountRow } from "../cards";
 
 export const meta = new Hono<AppEnv>();
 
@@ -92,5 +93,9 @@ meta.patch("/accounts/:id", async (c) => {
   const n = { ...cur, ...p.data };
   await c.env.DB.prepare("UPDATE accounts SET name=?,kind=?,bank=?,last4=?,wallet_card_name=?,statement_day=?,due_day=?,currency=?,archived=? WHERE id=?")
     .bind(n.name, n.kind, n.bank ?? null, n.last4 ?? null, n.wallet_card_name ?? null, n.statement_day ?? null, n.due_day ?? null, n.currency, n.archived, c.req.param("id")).run();
-  return c.json(await c.env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(c.req.param("id")).first());
+  const saved = await c.env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(c.req.param("id")).first<AccountRow>();
+  // Card Maximiser: this account may be a tracked card; keep its last four / Wallet name / statement day in step
+  const moved = await syncCardFromAccount(c.env.DB, saved!);
+  if (moved) await rekeyCard(c.env.DB, moved);
+  return c.json(saved);
 });

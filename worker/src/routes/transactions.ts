@@ -1,3 +1,4 @@
+import { afterCardWrite, loadCard, recomputeCardPeriod } from "../cards";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { convertMinor, monthRangeUtc, normalizeMerchant, type Transaction } from "@okanary/core";
@@ -104,16 +105,26 @@ transactions.post("/", async (c) => {
       merchantRaw, merchant, d.category_id ?? null, d.category_id ? "user" : null,
       d.is_refund ?? 0, d.is_reimbursable ?? 0, d.is_excluded ?? 0, d.note ?? null, tripId, now, now)
     .run();
+  await linkCardFromAccount(c.env.DB, id);
+  await afterCardWrite(c.env, deps, id);
   const created = (await getTransaction(c.env.DB, id))!;
   await onChargeRecorded(c.env, deps, created); // v2 S: link to a subscription, price-change check (never throws)
   await alertsAfterWrite(c);
   return c.json(await getTransaction(c.env.DB, id), 201);
 });
 
+/** Card Maximiser: a transaction on an account that is a tracked card belongs to that card (and leaves it when moved off). */
+async function linkCardFromAccount(db: D1Database, id: string): Promise<void> {
+  await db.prepare("UPDATE transactions SET card_id = (SELECT c.id FROM cards c WHERE c.account_id = transactions.account_id LIMIT 1) WHERE id = ?").bind(id).run();
+}
+const cardBefore = (db: D1Database, id: string) =>
+  db.prepare("SELECT card_id, COALESCE(period_override, period_key) AS period FROM transactions WHERE id = ?").bind(id).first<{ card_id: string | null; period: string | null }>();
+
 transactions.patch("/:id", async (c) => {
   const id = c.req.param("id");
   const existing = await getTransaction(c.env.DB, id);
   if (!existing) return c.json({ error: "not found" }, 404);
+  const before = await cardBefore(c.env.DB, id);
   const parsed = patchSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: parsed.error.flatten() }, 400);
   const d = parsed.data;
@@ -156,12 +167,20 @@ transactions.patch("/:id", async (c) => {
       next.merchant_raw, next.merchant, next.category_id, next.category_source, next.status,
       next.is_refund, next.is_reimbursable, next.is_excluded, next.note, nowIso(), id)
     .run();
+  if (d.account_id !== undefined) await linkCardFromAccount(c.env.DB, id);
+  if (before?.card_id || d.account_id !== undefined) await afterCardWrite(c.env, c.var.deps, id, before ?? undefined);
   await alertsAfterWrite(c);
   return c.json(await getTransaction(c.env.DB, id));
 });
 
 transactions.delete("/:id", async (c) => {
+  const before = await cardBefore(c.env.DB, c.req.param("id"));
+  await c.env.DB.prepare("UPDATE raw_events SET transaction_id = NULL WHERE transaction_id = ?").bind(c.req.param("id")).run();
   const r = await c.env.DB.prepare(`DELETE FROM transactions WHERE id = ?`).bind(c.req.param("id")).run();
+  if (r.meta.changes && before?.card_id && before.period) {
+    const card = await loadCard(c.env.DB, before.card_id);
+    if (card) await recomputeCardPeriod(c.env.DB, card, before.period);
+  }
   return r.meta.changes ? c.json({ ok: true }) : c.json({ error: "not found" }, 404);
 });
 

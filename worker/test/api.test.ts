@@ -19,6 +19,13 @@ describe("API", () => {
     expect((await r.json<{ ok: boolean }>()).ok).toBe(true);
   });
 
+  it("sign-in hop: /api/auth/login returns to an in-app path only", async () => {
+    const to = async (q: string) => (await call(`/api/auth/login${q}`, { redirect: "manual" })).headers.get("location");
+    expect(await to("?to=%2Fcards%23review")).toBe("/cards#review");
+    expect(await to("")).toBe("/");
+    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/api/auth/login"]) expect(await to(`?to=${encodeURIComponent(bad)}`)).toBe("/");
+  });
+
   it("seeds groups and categories", async () => {
     const r = await (await call("/api/categories")).json<{ groups: { id: string; counts_as_spend: number }[]; categories: unknown[] }>();
     expect(r.groups.map((g) => g.id)).toEqual(["essentials", "lifestyle", "savings", "income", "transfers"]);

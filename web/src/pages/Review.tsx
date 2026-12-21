@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { formatMoney, type Category } from "@okanary/core";
-import { api, type DuplicateCard, type FailedRaw, type TxnRowData } from "../lib/api";
+import { api, type DuplicateCard, type FailedRaw, type NoAmountTap, type TxnRowData } from "../lib/api";
+import { guessTapCurrency, rememberTapCurrency, TAP_CURRENCIES } from "../lib/tapCurrency";
 import { chipOrder } from "../lib/chips";
 import { invalidateAll, useResource } from "../lib/data";
 import { dayLabel, prettyMerchant, timeLabel } from "../lib/format";
@@ -46,6 +47,44 @@ function ReviewCard({ t, chips, catName, onPick, onExclude, today }: { t: TxnRow
         <button onClick={onExclude} className="tap mt-2 text-sm text-muted underline">Exclude from spend</button>
       </article>
     </div>
+  );
+}
+
+function NoAmountCard({ e, today }: { e: NoAmountTap; today: string }) {
+  const toast = useToast();
+  const [amount, setAmount] = useState("");
+  const [currency, setCurrency] = useState(guessTapCurrency);
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    if (!amount.trim() || busy) return;
+    setBusy(true);
+    try {
+      await api.addTapAmount(e.id, amount, currency);
+      rememberTapCurrency(currency);
+      invalidateAll();
+      toast({ msg: "Added" });
+    } catch (err) {
+      toast({ msg: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const card = e.card_name ?? e.card_hint ?? "Unknown card";
+  return (
+    <article className="rounded-3xl border border-lifestyle/60 bg-card p-4 shadow-sm">
+      <p className="text-xs font-semibold text-lifestyle-ink">Apple Pay tap came without an amount</p>
+      <p className="truncate font-semibold">{prettyMerchant(e.merchant_raw) || "Unknown merchant"}</p>
+      <p className="text-xs text-muted">{card} · {dayLabel(e.event_time, today)} {timeLabel(e.event_time)}</p>
+      <form className="mt-3 flex items-center gap-2" onSubmit={(ev) => { ev.preventDefault(); void save(); }}>
+        <select className="rounded-xl border border-line bg-bg px-2 py-2 text-sm" value={currency} onChange={(ev) => setCurrency(ev.target.value)} aria-label="Currency">
+          {TAP_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <input className="num min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2" inputMode="decimal" placeholder="Amount on the receipt"
+          value={amount} onChange={(ev) => setAmount(ev.target.value)} aria-label="Amount" />
+        <button className="tap rounded-xl bg-accent px-4 font-semibold text-accent-fg disabled:opacity-50" disabled={!amount.trim() || busy}>Add</button>
+      </form>
+      <button className="tap mt-1 text-sm text-muted" onClick={() => void api.dismissTap(e.id).then(invalidateAll)}>Dismiss</button>
+    </article>
   );
 }
 
@@ -96,6 +135,7 @@ export function Review() {
   const items = data.data?.items ?? [];
   const failed = data.data?.failed ?? [];
   const duplicates = data.data?.duplicates ?? [];
+  const noAmount = data.data?.no_amount ?? [];
 
   async function pick(t: TxnRowData, c: Category) {
     await api.patchTxn(t.id, { category_id: c.id });
@@ -113,7 +153,8 @@ export function Review() {
       <h1 className="pb-1 pt-4 text-2xl font-bold">To categorise</h1>
       <p className="pb-3 text-sm text-muted">One tap on a category. Auto-captured items land here until you confirm them.</p>
       <div className="mb-6 space-y-3">
-        {data.data && items.length === 0 && failed.length === 0 && duplicates.length === 0 && <p className="py-12 text-center text-muted">All caught up ✓</p>}
+        {data.data && items.length === 0 && failed.length === 0 && duplicates.length === 0 && noAmount.length === 0 && <p className="py-12 text-center text-muted">All caught up ✓</p>}
+        {noAmount.map((e) => <NoAmountCard key={e.id} e={e} today={today} />)}
         {duplicates.map((d) => <DuplicateCardView key={d.id} d={d} today={today} />)}
         {failed.map((f) => <FailedCard key={f.id} f={f} />)}
         {items.map((t) => <ReviewCard key={t.id} t={t} chips={chips} catName={catName} today={today} onPick={(c) => void pick(t, c)} onExclude={() => void exclude(t)} />)}

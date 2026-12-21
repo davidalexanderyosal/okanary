@@ -267,6 +267,7 @@ export function Settings() {
         <span>Income{incomeBase ? <span className="num ml-2 text-sm font-normal text-muted">{sgd(incomeBase.base_takehome_minor)}/mo take-home</span> : <span className="ml-2 text-sm font-normal text-muted">not set</span>}</span>
         <span className="text-muted">›</span>
       </Link>
+      <Link to="/cards" className="tap mt-3 flex items-center justify-between rounded-3xl bg-card p-4 font-medium shadow-sm"><span>Card Maximiser</span><span className="text-muted">›</span></Link>
       <Link to="/subscriptions" className="tap mt-3 flex items-center justify-between rounded-3xl bg-card p-4 font-medium shadow-sm"><span>Subscriptions</span><span className="text-muted">›</span></Link>
       <Link to="/import" className="tap mt-3 flex items-center justify-between rounded-3xl bg-card p-4 font-medium shadow-sm"><span>Import a card statement</span><span className="text-muted">›</span></Link>
       <Link to="/setup" className="tap mt-3 flex items-center justify-between rounded-3xl bg-card p-4 font-medium shadow-sm"><span>Auto-capture &amp; notifications</span><span className="text-muted">›</span></Link>

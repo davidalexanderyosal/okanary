@@ -127,11 +127,11 @@ describe("Apple receipts", () => {
     expect(await handleEmail(second, s.e, s.deps)).toMatchObject({ action: "receipt", transactionId: null });
   });
 
-  it("untrusted (DKIM fails) Apple mail is forwarded and nothing is stored", async () => {
+  it("untrusted (DKIM fails) Apple mail is dropped silently and nothing is stored", async () => {
     const s = setup();
     const m = inbound(fixture("synthetic-spoofed-apple"));
-    expect(await handleEmail(m, s.e, s.deps)).toEqual({ action: "forwarded", reason: "untrusted" });
-    expect(m.forwarded).toEqual([FORWARD_TO]);
+    expect(await handleEmail(m, s.e, s.deps)).toEqual({ action: "dropped", reason: "untrusted" });
+    expect(m.forwarded).toEqual([]);
     expect(await count("SELECT COUNT(*) AS n FROM raw_ingest")).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM subscriptions")).toBe(0);
   });
@@ -239,7 +239,7 @@ describe("generic service receipts (Workers AI)", () => {
     await s.mail("synthetic-netflix-receipt");
     expect(await s.mail("synthetic-netflix-receipt")).toEqual({ action: "duplicate" });
     const forged = inbound(fixture("synthetic-netflix-receipt").replace("dkim=pass", "dkim=fail").replace("synthetic-netflix-receipt-1@", "synthetic-netflix-forged@"));
-    expect(await handleEmail(forged, s.e, s.deps)).toEqual({ action: "forwarded", reason: "untrusted" });
+    expect(await handleEmail(forged, s.e, s.deps)).toEqual({ action: "dropped", reason: "untrusted" });
     expect(await count("SELECT COUNT(*) AS n FROM subscriptions")).toBe(1);
     expect(await count("SELECT COUNT(*) AS n FROM raw_ingest")).toBe(1);
   });

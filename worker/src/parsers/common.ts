@@ -9,6 +9,47 @@ export interface ParsedAlert {
   occurred_at: string;
   /** SGD amount, only if the bank's email states it (fx_source 'bank'). */
   sgd_minor?: number;
+  /** Card Maximiser: 'online' when the merchant field says so (alerts never state the channel), else null. */
+  channel_hint?: "online" | null;
+  /** Merchant's country code from the alert (SGP, JPN...), when stated. */
+  country?: string | null;
+  is_refund?: boolean;
+}
+
+/** What a bank parser gets: the text part (or HTML converted to text) and, when present, the raw HTML part. */
+export interface AlertBody { text: string; html?: string | null }
+
+/**
+ * Card alerts print the merchant as fixed-width columns: name (22) + space + city (13) + space + country (3), e.g.
+ * "KOPI CORNER - TANJONG  Singapore     SGP". Falls back to "name ... CCC" when the widths don't line up.
+ */
+export function splitMerchantField(value: string): { name: string; city: string | null; country: string | null } {
+  const v = value.replace(/\s+$/, "");
+  if (v.length >= 40 && v[22] === " " && v[36] === " " && /^[A-Z]{3}$/.test(v.slice(37, 40))) {
+    return { name: cleanMerchant(v.slice(0, 22)), city: v.slice(23, 36).trim() || null, country: v.slice(37, 40) };
+  }
+  const m = /^(.*?)\s{2,}(\S.*?)\s{2,}([A-Z]{3})$/.exec(v) ?? null;
+  if (m) return { name: cleanMerchant(m[1]!), city: m[2]!.trim(), country: m[3]! };
+  const c = /^(.*?)\s{2,}([A-Z]{3})$/.exec(v);
+  return c ? { name: cleanMerchant(c[1]!), city: null, country: c[2]! } : { name: cleanMerchant(v), city: null, country: null };
+}
+
+/** Undo the HTML entities alert templates use, without touching spacing. */
+export const decodeEntities = (s: string) =>
+  s.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/g, "'");
+
+/**
+ * Security (spec): never store a card number. Anything that looks like a full PAN (13-19 digits, optionally grouped with
+ * spaces or dashes) is replaced before parsing, storage or the LLM fallback. Masked numbers (XXXX-XXXX-XXXX-1234) are kept.
+ */
+export function stripPans(text: string): { text: string; stripped: number } {
+  let stripped = 0;
+  const out = text.replace(/(?<![\dA-Za-z])\d(?:[ -]?\d){12,18}(?![\dA-Za-z])/g, (m) => {
+    if (m.replace(/\D/g, "").length < 13) return m;
+    stripped++;
+    return "[card number removed]";
+  });
+  return { text: out, stripped };
 }
 
 const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };

@@ -1,0 +1,28 @@
+Authentication-Results: mx.cloudflare.net; dkim=pass header.d=citibank.com.sg header.s=maila header.b=DDDDDDDD; spf=pass smtp.mailfrom=citibank.com.sg; dmarc=pass header.from=citibank.com.sg
+Date: Fri, 20 Nov 2026 13:31:13 +0800
+Message-ID: <000000004.1795000000004.JavaMail.fixture@example.invalid>
+From: Citibank Singapore <alerts@citibank.com.sg>
+To: CARDHOLDER@EXAMPLE.COM
+Subject: Citi Alerts - Credit Card/Ready Credit Payment Received
+Mime-Version: 1.0
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: binary
+
+Credit Card Payment Received Alert
+
+Dear Customer,
+We would like to inform you that we have received the following Credit payment on your Citi Rewards Card:
+
+Card Number : XXXX-XXXX-XXXX-3333
+Transaction Date : 20/11/2026
+Transaction Amount : SGD 950.25
+Remaining Statement Balance : SGD 0.00
+
+Kindly be informed that you still have a minimum payment of SGD 0.00 that is due by 08/12/2026.
+Remaining Statement Balance : SGD 0.00
+
+Thank you for using Citi Alerts.
+
+Citibank Online
+Citibank Singapore Ltd
+Co.Reg. No. 200309485K

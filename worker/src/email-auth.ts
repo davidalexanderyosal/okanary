@@ -1,26 +1,43 @@
 /**
- * Sender trust for alert emails (spec §4.2): the From domain must be allow-listed AND an Authentication-Results header
- * must show dkim=pass for a domain aligned with it. Anything else is forwarded to Gmail, never parsed.
+ * Sender trust for bank alert emails (card spec, "Worker behaviour"): the From ADDRESS must be on the allowlist AND an
+ * Authentication-Results header must show dkim=pass for a domain aligned with it. Anything else is dropped unparsed.
  *
- * UNVERIFIED against real traffic: Gmail auto-forwarding normally preserves the bank's DKIM signature, so
- * Cloudflare should report dkim=pass header.d=dbs.com. Confirm with the first real forwarded email (see PROGRESS.md).
+ * The allowlist holds the senders seen in the owner's real mail (Dec 2026): DBS card alerts come from
+ * ibanking.alert@dbs.com (DKIM d=dbs.com), Citi transaction alerts from alerts@citibank.com.sg (DKIM d=citibank.com.sg).
+ * Other addresses at those banks send statements and promotions, not purchases, and are not listed.
+ * UOB's sender is the one UOB documents; no UOB alert has been seen yet.
  */
-export const DEFAULT_SENDER_DOMAINS: Record<string, "dbs" | "citi"> = {
-  "dbs.com": "dbs", "dbs.com.sg": "dbs", "posb.com.sg": "dbs",
-  "citibank.com.sg": "citi", "citi.com": "citi", "citibank.com": "citi",
+export type AlertBank = "dbs" | "citi" | "uob";
+export const BANK_ALERT_SENDERS: Record<string, AlertBank> = {
+  "ibanking.alert@dbs.com": "dbs",
+  "alerts@citibank.com.sg": "citi",
+  "unialerts@uobgroup.com": "uob",
 };
+/** Gmail's forwarding-address confirmation: passed through to the owner's inbox so they can click the link. */
+export const GMAIL_FORWARDING_SENDER = "forwarding-noreply@google.com";
 
-export function bankForDomain(domain: string, extra?: string): "dbs" | "citi" | null {
-  const d = domain.toLowerCase();
-  const map: Record<string, "dbs" | "citi"> = { ...DEFAULT_SENDER_DOMAINS };
-  // ALERT_SENDER_DOMAINS="example.com:dbs,other.com:citi" lets you add domains without a code change
-  for (const pair of (extra ?? "").split(",")) {
-    const [dom, bank] = pair.split(":").map((x) => x?.trim().toLowerCase());
-    if (dom && (bank === "dbs" || bank === "citi")) map[dom] = bank;
+const isBank = (b: string | undefined): b is AlertBank => b === "dbs" || b === "citi" || b === "uob";
+
+/** Bank for an exact sender address (built-in list + ALERT_SENDERS), or a domain listed in ALERT_SENDER_DOMAINS. */
+export function bankForSender(address: string, extraSenders?: string, extraDomains?: string): AlertBank | null {
+  const a = address.trim().toLowerCase();
+  if (!a.includes("@")) return null;
+  const senders: Record<string, AlertBank> = { ...BANK_ALERT_SENDERS };
+  for (const pair of (extraSenders ?? "").split(",")) {
+    const [addr, bank] = pair.split(":").map((x) => x?.trim().toLowerCase());
+    if (addr?.includes("@") && isBank(bank)) senders[addr] = bank;
   }
-  for (const [dom, bank] of Object.entries(map)) if (d === dom || d.endsWith("." + dom)) return bank;
+  if (senders[a]) return senders[a]!;
+  const d = a.split("@")[1]!;
+  for (const pair of (extraDomains ?? "").split(",")) {
+    const [dom, bank] = pair.split(":").map((x) => x?.trim().toLowerCase());
+    if (dom && isBank(bank) && (d === dom || d.endsWith("." + dom))) return bank;
+  }
   return null;
 }
+
+/** Mail from an allow-listed bank sender that is not a purchase alert (statements, payments received, transfers...). */
+export const NON_TRANSACTION_SUBJECT = /(payment received|statement|e-?documents?|transfer|bill payment|fee waiver|one[- ]time password|\bOTP\b|log ?in|password|profile|promotion|newsletter|wallet provision)/i;
 
 const aligned = (a: string, b: string) => a === b || a.endsWith("." + b) || b.endsWith("." + a);
 
