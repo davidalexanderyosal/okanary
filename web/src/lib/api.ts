@@ -73,6 +73,8 @@ export interface CycleInfo {
   current_bill?: number; current_spend?: number; current_count?: number; previous_bill?: number; previous_count?: number;
 }
 export interface DuplicateCard { id: string; txn: TxnRowData; other: TxnRowData }
+/** A Wallet tap that came in without an amount (e.g. paid in yen): waits for the owner to type it. */
+export interface NoAmountTap { id: string; event_time: string; received_at: string; card_id: string | null; card_hint: string | null; merchant_raw: string | null; card_name: string | null }
 export interface RawRow { id: string; source: string; received_at: string; parse_status: string | null; error: string | null; transaction_id: string | null; preview: string | null }
 /** GET /api/usual: "vs your usual" (v2 U). `periods` = the complete months/weeks averaged; `categories` sorted by largest increase. */
 export interface UsualResponse {
@@ -301,7 +303,9 @@ export const api = {
   patchCategory: (id: string, c: Partial<Category>) => req<Category>(`/api/categories/${id}`, body("PATCH", c)),
 
   transaction: (id: string) => req<TxnRowData>(`/api/transactions/${id}`),
-  review: () => req<{ items: TxnRowData[]; failed: FailedRaw[]; duplicates: DuplicateCard[] }>("/api/review"),
+  review: () => req<{ items: TxnRowData[]; failed: FailedRaw[]; duplicates: DuplicateCard[]; no_amount?: NoAmountTap[] }>("/api/review"),
+  addTapAmount: (id: string, amount: string, currency: string) => req<{ ok: true; transaction_id: string }>(`/api/wallet-events/${id}/amount`, body("POST", { amount, currency })),
+  dismissTap: (id: string) => req<{ ok: true }>(`/api/wallet-events/${id}/dismiss`, { method: "POST" }),
   mergeDuplicate: (id: string) => req<Transaction>(`/api/duplicates/${id}/merge`, { method: "POST" }),
   dismissDuplicate: (id: string) => req<{ ok: true }>(`/api/duplicates/${id}/dismiss`, { method: "POST" }),
   rawList: () => req<RawRow[]>("/api/raw-ingest?limit=100"),

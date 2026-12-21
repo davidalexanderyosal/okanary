@@ -163,6 +163,34 @@ describe("POST /api/ingest/wallet", () => {
     expect(await env.DB.prepare("SELECT amount_minor, channel, occurred_at FROM transactions").first()).toEqual({ amount_minor: 840, channel: "contactless", occurred_at: "2026-12-03T04:33:00.000Z" });
     expect(await count("SELECT COUNT(*) AS n FROM raw_events WHERE transaction_id IS NOT NULL")).toBe(2);
   });
+  it("a yen tap with a merchant but no amount waits in the Review inbox; typing the amount creates the transaction", async () => {
+    const id = await cardId("uob_vs");
+    await app().request(`/api/cards/${id}`, json("PATCH", { wallet_name: "UOB Visa Signature" }), e);
+    expect(await (await wallet({ card: "UOB Visa Signature", merchant: "Lawson", amount: "¥0", tapped_at: sgt("12:33") })).json()).toMatchObject({ status: "incomplete", card_matched: true });
+    // also a fully blank glitch tap: hidden for 20 minutes (a bank email may still fill it)
+    await wallet({ card: "", merchant: "", amount: "", tapped_at: sgt("12:35") });
+    const r1 = (await (await app().request("/api/review", {}, e)).json()) as { no_amount: { id: string; merchant_raw: string; card_name: string }[] };
+    expect(r1.no_amount).toHaveLength(1);
+    expect(r1.no_amount[0]).toMatchObject({ merchant_raw: "Lawson", card_name: expect.any(String) });
+    const summary = (await (await app().request("/api/summary?month=2026-12", {}, e)).json()) as { reviewCount: number };
+    expect(summary.reviewCount).toBeGreaterThanOrEqual(1);
+    expect(await (await app().request(`/api/wallet-events/${r1.no_amount[0]!.id}/amount`, json("POST", { amount: "abc", currency: "JPY" }), e)).status).toBe(422);
+    const ok = await app().request(`/api/wallet-events/${r1.no_amount[0]!.id}/amount`, json("POST", { amount: "1,280", currency: "JPY" }), e);
+    expect(ok.status).toBe(200);
+    expect(await env.DB.prepare("SELECT amount_minor, currency, card_id, merchant_raw, occurred_at FROM transactions").first())
+      .toEqual({ amount_minor: 1280, currency: "JPY", card_id: id, merchant_raw: "Lawson", occurred_at: "2026-12-03T04:33:00.000Z" });
+    expect(await count("SELECT COUNT(*) AS n FROM raw_events WHERE status = 'ok' AND transaction_id IS NOT NULL")).toBe(1);
+    // second submit is refused, and the item has left the inbox
+    expect(await (await app().request(`/api/wallet-events/${r1.no_amount[0]!.id}/amount`, json("POST", { amount: "1280", currency: "JPY" }), e)).status).toBe(404);
+    expect(((await (await app().request("/api/review", {}, e)).json()) as { no_amount: unknown[] }).no_amount).toHaveLength(0);
+  });
+  it("a no-amount tap can be dismissed", async () => {
+    await cardId("uob_vs");
+    await wallet({ card: "Something", merchant: "Vending Machine", amount: "0" });
+    const r = (await (await app().request("/api/review", {}, e)).json()) as { no_amount: { id: string }[] };
+    expect((await app().request(`/api/wallet-events/${r.no_amount[0]!.id}/dismiss`, { method: "POST" }, e)).status).toBe(200);
+    expect(((await (await app().request("/api/review", {}, e)).json()) as { no_amount: unknown[] }).no_amount).toHaveLength(0);
+  });
   it("an unknown Wallet card name is kept and flagged for review", async () => {
     await wallet({ card: "Mystery Card", merchant: "Shop", amount: "S$5" });
     expect(await env.DB.prepare("SELECT card_id, needs_review, review_reason FROM transactions").first()).toEqual({ card_id: null, needs_review: 1, review_reason: "unknown_card" });
