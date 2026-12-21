@@ -6,8 +6,8 @@ Sender `unialerts@uobgroup.com`, plain-text body, one sentence per alert. Anonym
 | File | Real? | Notes |
 |---|---|---|
 | `first-transaction.txt` | yes (Dec 2026 alert, text part only) | "UOB - First transaction made on your card". The body text as Gmail shows it; the raw MIME was not available. |
+| `transaction-jpy.txt` | yes (Dec 2026, Japan, text part only) | "UOB - Transaction Alert": the per-transaction alert, foreign currency, no thousands separator. |
 
-Not seen yet: the ordinary per-transaction alert (purchases at or above the threshold set in UOB PIB > Manage alerts).
-The parser assumes the same sentence starting "A transaction of" (UOB's SMS wording): UNVERIFIED (D-90). When one
-arrives, add it here and check the parser against it. Non-purchase UOB mail ("UOB-Card Wallet Provision") is skipped
+The per-transaction alert (purchases at or above the threshold set in UOB PIB > Manage alerts) uses the same sentence
+starting "A transaction of": VERIFIED on a real alert (D-90). Non-purchase UOB mail ("UOB-Card Wallet Provision") is skipped
 by subject.
