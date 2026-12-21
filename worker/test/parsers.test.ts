@@ -76,7 +76,7 @@ describe("Citi parser (real template, anonymised fixtures)", () => {
   });
 });
 
-describe("UOB parser (real first-transaction alert; per-transaction wording UNVERIFIED, D-90)", () => {
+describe("UOB parser (real first-transaction and per-transaction alerts, D-90)", () => {
   const sample = atob(env.BANK_FIXTURES["uob/first-transaction"]!).split("\n\n").slice(1).join("\n\n");
   it("reads the real first-transaction alert; same SGT day -> the email's send time", () => {
     expect(parseAlert("uob", { text: sample }, "2026-12-19T11:54:22Z")).toEqual({
@@ -86,6 +86,10 @@ describe("UOB parser (real first-transaction alert; per-transaction wording UNVE
   it("reads the per-transaction wording, foreign currency and thousands", () => {
     const t = "A transaction of JPY 1,280.00 was made with your UOB Card ending 4444 on 20/12/26 at LAWSON SAPPORO KITA 3. If unauthorised, call 24/7 Fraud Hotline now";
     expect(parseAlert("uob", { text: t }, "2026-12-20T01:23:30Z")).toMatchObject({ amount_minor: 1280, currency: "JPY", merchant: "LAWSON SAPPORO KITA 3", card_last4: "4444", occurred_at: "2026-12-20T01:23:30.000Z" });
+  });
+  it("reads the real per-transaction yen alert", () => {
+    const t = atob(env.BANK_FIXTURES["uob/transaction-jpy"]!).split("\n\n").slice(1).join("\n\n");
+    expect(parseAlert("uob", { text: t }, "2026-12-21T05:42:12Z")).toMatchObject({ amount_minor: 10534, currency: "JPY", merchant: "SAMPLE GARDEN SHOP", card_last4: "4444", occurred_at: "2026-12-21T05:42:12.000Z" });
   });
   it("an alert about an earlier day gets noon SGT of that day", () => {
     const t = "A transaction of SGD 12.50 was made with your UOB Card ending 4444 on 18/12/26 at SHOP. If unauthorised, call 24/7 Fraud Hotline now";

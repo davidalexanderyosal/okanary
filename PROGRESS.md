@@ -168,7 +168,7 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 
 ## Milestone 3 — Email Worker, parsers, dedup: DONE
 - Exact sender allowlist, DKIM required, Gmail forwarding confirmation passed through, postal-mime parsing, PAN masking, SHA-256 idempotency, no raw email stored, non-transaction mail ignored.
-- DBS and Citi parsers built on anonymised real templates (`tests/fixtures/dbs`, `tests/fixtures/citi`); UOB parser built on a real first-transaction alert (per-transaction wording UNVERIFIED, D-90). Workers AI fallback → review.
+- DBS and Citi parsers built on anonymised real templates (`tests/fixtures/dbs`, `tests/fixtures/citi`); UOB parser verified on real first-transaction and per-transaction (JPY) alerts (D-90). Workers AI fallback → review.
 - Dedup/merge per spec with the four spec tests (+ no-match case).
 
 ## Milestone 4 — Card Maximiser screen: DONE
@@ -179,10 +179,10 @@ Decisions D-71 – D-88. Nothing deployed; no remote Cloudflare resource touched
 ## Needs David (Card Maximiser)
 - **Wallet:** rename each card (e.g. `UOB VS`, `UOB PV`, `DBS WW`, `Citi RW`) and create the Wallet automation (README → Card Maximiser → iOS Shortcuts).
 - **Card settings in the app:** last four digits, Wallet name and statement day (DBS WW, Citi Rewards) for each card.
-- **Email:** easiest is the Gmail Apps Script (Setup page → Copy script, run `setup`, D-91); or Email Routing `txn@<domain>` → Worker + Gmail forwarding/filters if the domain is on Cloudflare.
+- **Email:** Gmail Apps Script live since 21 Dec 2026 (Google ID-token sign-in, D-92; `gmail_owner_email` + `gmail_script_aud` set). Alternative: Email Routing `txn@<domain>` → Worker + Gmail forwarding/filters if the domain is on Cloudflare.
 - **Ingest token:** `npx wrangler secret put INGEST_TOKEN` (or generate on the Setup page) and put it in the Shortcut; add the Access bypass for `/api/ingest/`.
 - **Bank alert thresholds:** set each bank's card alert threshold to S$0.01 (or the lowest allowed) so every charge sends an email.
-- **UOB:** set card transaction alerts to Email with the lowest threshold (UOB PIB → Manage alerts), then forward one real per-transaction alert to confirm the parser (D-90).
+- **UOB:** keep the card-charges alert threshold at the lowest option (UOB PIB → Manage alerts) so small taps get an email.
 - Apply migration 0010 remotely and deploy when ready (`npm run db:migrate:remote`, `npm run deploy`).
 
 ## Known limitations (Card Maximiser)

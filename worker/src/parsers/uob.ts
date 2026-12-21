@@ -8,9 +8,8 @@ import { cleanMerchant, toMinor, type AlertBody, type ParsedAlert } from "./comm
  *   If unauthorised, call 24/7 Fraud Hotline now
  *
  * VERIFIED against a real "UOB - First transaction made on your card" alert (Dec 2026; anonymised copy in
- * tests/fixtures/uob/first-transaction.txt). The ordinary per-transaction alert (sent when a purchase is at or above
- * the threshold set in UOB PIB > Manage alerts) is assumed to be the same sentence starting "A transaction of", as in
- * UOB's SMS alerts: UNVERIFIED until a real one arrives (D-90).
+ * tests/fixtures/uob/first-transaction.txt) and a real per-transaction "UOB - Transaction Alert" paid in yen
+ * (tests/fixtures/uob/transaction-jpy.txt): "A transaction of JPY 10534.00 was made with your UOB Card ending ...".
  *
  * The alert gives a date (DD/MM/YY) but no time. The email goes out within seconds of the purchase, so when the date is
  * the day the email was sent (SGT) the send time is used, which keeps the ±15 min match with the Wallet tap working.

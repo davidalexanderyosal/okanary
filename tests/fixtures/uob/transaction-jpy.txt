@@ -1,0 +1,6 @@
+Subject: UOB - Transaction Alert
+From: unialerts@uobgroup.com
+
+A transaction of JPY 10534.00 was made with your UOB Card ending 4444 on 21/12/26 at SAMPLE GARDEN SHOP. If unauthorised, call 24/7 Fraud Hotline now
+
+UOB EMAIL DISCLAIMER: Any person receiving this email shall treat this email as confidential. If you are not the intended recipient, please delete all copies of this email in your possession immediately. As the integrity of this message cannot be guaranteed, UOB does not assume responsibility for its contents. Any views expressed do not necessarily represent those of UOB or any entity in the UOB Group.
